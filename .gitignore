@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Local machine-specific overrides (never commit personal paths or secrets)
+config/paths.local.json
+config/extra-model-paths.yaml
+.env
+
+# Runtime outputs, logs, caches, temporary files
+runtime/
+exports/
+outputs/
+logs/
+*.log
+*.tmp
+*.partial.mp4
+
+# Large AI model weights & archives (never commit to Git)
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.onnx
+*.gguf
+*.zip
+*.7z
+*.tar
+*.gz
+
+# Generated videos/images outside curated samples/
+*.mp4
+*.mkv
+*.mov
+*.wav
+*.flac
+!samples/pass2-latent-refine-native-av.mp4
+!samples/pass1-vs-pass2-100pct-crops.png

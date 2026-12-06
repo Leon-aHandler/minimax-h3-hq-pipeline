@@ -1,0 +1,131 @@
+# MiniMax H3 Local HQ Video Pipeline
+
+基于 **12GB 消费级显卡（实测 RTX 5070 12GB + 32GB RAM）**、**100% 纯本地离网运行**的 MiniMax H3 高画质原生音画视频生成工作流与工程化编排脚本。
+
+核心路线采用 B 站高播放实测验证的 **「一采稳结构 → 3D 潜空间放大 → 二采低降噪精修 → 原生 32 kHz 立体声音画解码（+ 可选 RTX VSR ULTRA）」**，在 ComfyUI `0.46.0` 原生节点体系下无需第三方插件即可产出 `1440×832`（`1.20 MP`）至 `1800×1040` 的电影写实质感视频，并自带口型同步的中文对白、环境音与配乐。
+
+---
+
+## 实测成片效果
+
+- **标杆成品（`1440×832`, 24 fps, 5.17s, 原生 32 kHz 立体声）**：[`samples/pass2-latent-refine-native-av.mp4`](samples/pass2-latent-refine-native-av.mp4)
+- **一采 (`960×544`) vs 3D 潜空间二采精修 (`1440×832`) 六处 100% 原像素细节对比**：
+
+![Pass 1 vs Pass 2 100% 细节对比](samples/pass1-vs-pass2-100pct-crops.png)
+
+> 完整硬件指标、逐阶段耗时、显存峰值与盲听写检验见 [`docs/benchmark-2026-12-06.md`](docs/benchmark-2026-12-06.md)，B 站主流技术调研与画质避坑说明见 [`docs/architecture-and-audit.md`](docs/architecture-and-audit.md)。
+
+---
+
+## 核心特性与实测指标（RTX 5070 12GB）
+
+| 指标 | 实测结果 |
+| :--- | :--- |
+| 运行模式 | 100% 纯本地（`127.0.0.1`，启动时禁用所有 Partner 云端节点与第三方插件） |
+| 一采规格 | `960×544` · 124 帧 / 24 fps · FL2VA INT8 ConvRot + LightX2V 8 步 Turbo LoRA (`res_multistep / simple`, `denoise=1.0`) |
+| 潜空间放大 | ComfyUI `0.46.0` 原生 `MiniMaxH3LatentUpscaleWithModel` + `minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors`（音频潜空间无损透传，耗时仅 `1.78s`） |
+| 二采精修 | `1440×832` · 复用一采 `positive`（免重跑 14.6 GB Qwen3-VL）· 4 步 `denoise=0.35` · 分块 VAE 解码（`VAEDecodeTiled`） |
+| 端到端总耗时 | **`394.43 秒`（约 6.5 分钟）**（一采 `122.16s` + 3D 放大 `1.78s` + 二采 `231.92s` + 双分支解码封装 `30.71s`） |
+| 整卡显存峰值 | **`11,438 MiB / 12,227 MiB`**（`--enable-dynamic-vram --fast-disk --cache-none --reserve-vram 1.5`） |
+| 可选 RTX VSR | `1440×832 → 1800×1040`（`1.25× ULTRA`），耗时 `7.34 秒`，峰值 `2,320 MiB`，原 AAC 音轨逐包零重编码校验一致 |
+
+---
+
+## 目录结构
+
+```text
+minimax-h3-hq-pipeline/
+├── config/
+│   ├── paths.example.json               # 本地路径配置模板（复制为 paths.local.json，已 gitignore）
+│   ├── extra-model-paths.example.yaml   # ComfyUI 模型路径挂载模板（复制为 extra-model-paths.yaml，已 gitignore）
+│   └── crop-regions.rainy-car.json      # 100% 细节对比图裁切坐标配置
+├── workflows/
+│   ├── h3_t2va_turbo8_3d_latent_refine_api.json  # 已验证的 ComfyUI 原生二采 API 节点图
+│   └── rtx_vsr_ultra_1_25x_api.json              # 已验证的 NVIDIA RTX VSR ULTRA 节点图
+├── prompts/
+│   ├── rainy-car-dialogue-v1.txt        # 官方三段式标杆提示词（首拍，影调更稳）
+│   └── rainy-car-dialogue-v2-timed.txt  # 强化开口节拍的对照提示词
+├── scripts/
+│   ├── config_loader.py                 # 统一路径加载与单卡 GPU 租约/锁适配
+│   ├── launch_comfy.py                  # 隔离启动 ComfyUI 0.46.0（原生节点、动态显存、禁云端）
+│   ├── launch_rtx_vsr.py                # 隔离启动 RTX VSR 服务
+│   ├── run_two_pass.py                  # 端到端运行一采 + 3D 潜空间放大 + 二采精修 + GPU 采样 + 自动释锁
+│   ├── run_rtx_vsr.py                   # 可选 RTX VSR 超分与原音轨逐包一致性核验
+│   ├── qa_media.py                      # CPU 全帧解码核验、并排对比视频合成、100% 裁切图、盲听写 ASR
+│   └── summarize_run.py                 # 解析 events.jsonl 与 gpu.csv 输出各阶段真实耗时与峰值显存
+├── docs/
+│   ├── architecture-and-audit.md        # 技术架构、B 站方案对比与低质避坑总结
+│   └── benchmark-2026-12-06.md          # 2026-12-06 实测基准与审片记录
+└── samples/
+    ├── pass1-vs-pass2-100pct-crops.png  # 六处 100% 局部对比图
+    └── pass2-latent-refine-native-av.mp4 # 1440x832 二采原生音画标杆成片
+```
+
+---
+
+## 所需本地模型权重（不随 Git 提交）
+
+请将以下权重放置在本地目录，并在 `config/extra-model-paths.yaml` 中指向对应路径：
+
+1. **扩散底模 (`diffusion_models`)**：`minimax_h3_fl2va_pruned_int8_convrot.safetensors`（~19.53 GB）
+2. **8 步加速 LoRA (`loras`)**：`minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`（~1.82 GB）
+3. **文本编码器 (`text_encoders`)**：`qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`（~14.61 GB）
+4. **3D 潜空间放大器 (`latent_upscale_models`)**：`minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors`（~0.64 GB）
+5. **音视频 VAE (`vae`)**：
+   - `minimax_h3_video_vae_int8_convrot.safetensors`（~2.62 GB）
+   - `minimax_h3_audio_vae_fp32.safetensors`（~0.56 GB）
+
+---
+
+## 快速使用
+
+### 1. 初始化本地配置（首次运行）
+
+```powershell
+Copy-Item config\paths.example.json config\paths.local.json
+Copy-Item config\extra-model-paths.example.yaml config\extra-model-paths.yaml
+# 按本机实际目录编辑 config\paths.local.json 与 config\extra-model-paths.yaml
+```
+
+### 2. 干跑校验参数与节点图（不占 GPU）
+
+```powershell
+C:\AI\pi-H3\python\python.exe scripts\run_two_pass.py --dry-run
+```
+
+### 3. 运行完整一采 + 3D 潜空间放大 + 二采精修（自动启停 ComfyUI 与释放 GPU）
+
+```powershell
+C:\AI\pi-H3\python\python.exe scripts\run_two_pass.py `
+  --prompt-file prompts\rainy-car-dialogue-v1.txt `
+  --pass1-width 960 --pass1-height 544 `
+  --width 1440 --height 832 `
+  --frames 124 --recipe turbo --denoise 0.35 `
+  --seed1 2026120601 --seed2 2026120602 --publish
+```
+
+> 若想做更高画质上限对照，可将 `--recipe turbo` 切换为 `--recipe base`（一采 20 步 + 二采 8 步，无加速 LoRA）。
+
+### 4. 生成阶段耗时报告、并排对比视频与 100% 细节图
+
+```powershell
+# 1) 汇总节点耗时与整卡显存峰值（替换 <run_dir> 为 runtime\run-...）
+C:\AI\pi-H3\python\python.exe scripts\summarize_run.py runtime\<run_dir>
+
+# 2) 全帧解码与响度核验 + 抽帧接触表
+C:\AI\pi-H3\python\python.exe scripts\qa_media.py inspect
+
+# 3) 生成左右并排对比 MP4 与六处 100% 裁切对比图
+C:\AI\pi-H3\python\python.exe scripts\qa_media.py compare
+
+# 4) （可选）对二采成片运行 1.25× RTX VSR ULTRA 并逐包核验原音轨
+C:\AI\pi-H3\python\python.exe scripts\run_rtx_vsr.py
+```
+
+---
+
+## 后续演进路线（Roadmap）
+
+- [ ] **图生视频 / 首尾帧二采支持**：接入 `JZL_MiniMaxH3CondSync`（二采条件同步），使首尾帧锚点在潜空间放大后自动对齐目标分辨率，用于连续短剧镜头制作。
+- [ ] **渐进分块二采扩展**：评估接入 `facok/comfyui-SelfLift`（`hires_tiling`），探索在 12GB 显存下稳定产出 `1.5–2.0 MP` 或 `10–15 秒` 长镜。
+- [ ] **角色一致性参考管线**：扩展 `Ref2VA` / `hybrid_fl2va_ref2va` 多图与音色参考模板。

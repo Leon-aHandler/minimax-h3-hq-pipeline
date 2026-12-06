@@ -1,0 +1,20 @@
+{
+  "comfyui_root": "C:/AI/pi-H3/ComfyUI",
+  "comfyui_deps": "C:/AI/pi-H3/deps",
+  "legacy_comfyui_exclude": "C:/AI/MiniMax-H3/ComfyUI_windows_portable/ComfyUI",
+  "rtx_vsr_root": "C:/AI/RTX-VSR",
+  "extra_model_paths": "config/extra-model-paths.yaml",
+  "drama_studio_root": "C:/AI/drama-studio",
+  "ffmpeg": "ffmpeg",
+  "ffprobe": "ffprobe",
+  "font": "C:/Windows/Fonts/msyh.ttc",
+  "whisper_script": "C:/AI/ASR-CPU/blind-transcribe.py",
+  "sensevoice_dir": "C:/AI/VoiceQA-CPU/second-asr",
+  "exports_dir": "exports",
+  "runtime_dir": "runtime",
+  "evidence_dir": "runtime/evidence",
+  "ports": {
+    "comfyui": 8196,
+    "rtx_vsr": 8197
+  }
+}

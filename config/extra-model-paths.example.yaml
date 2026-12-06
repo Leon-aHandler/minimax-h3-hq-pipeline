@@ -1,0 +1,13 @@
+# Copy this file to config/extra-model-paths.yaml and adjust paths to your local weights.
+# Never commit config/extra-model-paths.yaml if it contains machine-specific paths.
+
+h3_base_models:
+  base_path: C:/AI/MiniMax-H3/ComfyUI_windows_portable/ComfyUI/models
+  diffusion_models: diffusion_models
+  text_encoders: text_encoders
+  vae: vae
+  loras: loras
+
+h3_latent_upscaler:
+  base_path: C:/AI/FreeVideo-0.4.34/models/base
+  latent_upscale_models: latent_upscaler
