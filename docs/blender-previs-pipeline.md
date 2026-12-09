@@ -59,4 +59,16 @@ C:\AI\pi-H3\python\python.exe -X utf8 scripts\run_two_pass_fl2va.py `
 - **打破一字排开**：在 `scene.json` 中强制错开角色沿镜头纵深方向（至少 `0.5–0.8 m`），并利用门框、餐车、人物肩部（OTS 过肩）制造前中后三层遮挡。
 - **同侧 180° 轴线约束**：配置 `"axis_pair": ["actor_a", "actor_b"]`，所有对话机位在 `axis_check.json` 中必须位于同一侧（`axis_ok: true`），严防正反打视线错位。
 - **首尾帧真运镜（FL2VA）**：在镜头配置中同时填写 `camera` 与 `end_camera`（以及 `end_actors` 走位变化），如从 `32mm` 推进至 `42mm` 配合主角前压破门，再将两张 Flux2 关键帧同时送入 `run_two_pass_fl2va.py`。
+- **多参考防重影铁律（实测排雷）**：生成尾帧或反打机位时，**切勿把另一焦距的整张实拍场景图作为 `ReferenceLatent` 与新白模混传**（Flux2 会同时套用两套机位导致人物重影）。正确做法是：**`Ref 1` 仅传当前机位 3D 白模独占构图控制权，`Ref 2..N` 仅传裁切干净的独立人物设定卡（如从首帧中裁出配角胸像）**，可兼得 100% 空间还原与跨帧人脸一致。
 - **GUI 手动微调**：每次预演自动输出 `<scene_id>.blend`，可直接用 `C:\AI\Blender\4.5.10\blender.exe` 打开手动拖拽相机或道具位置，再复渲白模。
+
+---
+
+## 四、首次端到端实测基准（2026-12-09 · `S05` 电影纵深推轨对比）
+
+| 阶段 | 执行入口 | 实测耗时 | 显存峰值 | 核验结果 |
+|---|---|---:|---:|---|
+| Stage 1：3D 白模与 180° 轴线 | `scripts/blender_previs.py`（Cycles CPU 20 spp） | `24 s`（3 镜 + 深度图 + 俯视图 + `.blend`） | `0 MiB`（纯 CPU） | 3 机位同侧 `axis_ok: true`，左前景门框 + 纵深错位成型 |
+| Stage 2：白模转实拍关键帧 | `scripts/render_flux2_from_previs.py`（Flux2-Klein 4B FP8） | `9.7–14.2 s / 张` | `< 9.5 GiB` | 首尾帧与 50mm OTS 100% 锁定白模构图，隔离人物卡零重影 |
+| Stage 3：首尾帧原生音画 | `scripts/run_two_pass_fl2va.py`（`960×544 → 1440×832`, 124f） | `473.97 s` | `11,727 / 12,227 MiB` | `technical_ok: true`，双盲 ASR `0` 字符错漏，32mm→42mm 真推轨流畅无串音 |
+
