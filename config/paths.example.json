@@ -7,6 +7,8 @@
   "drama_studio_root": "C:/AI/drama-studio",
   "ffmpeg": "ffmpeg",
   "ffprobe": "ffprobe",
+  "blender": "blender",
+  "flux2_models_dir": "",
   "font": "C:/Windows/Fonts/msyh.ttc",
   "whisper_script": "C:/AI/ASR-CPU/blind-transcribe.py",
   "sensevoice_dir": "C:/AI/VoiceQA-CPU/second-asr",
