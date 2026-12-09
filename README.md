@@ -50,6 +50,10 @@ minimax-h3-hq-pipeline/
 │   ├── launch_comfy.py                  # 隔离启动 ComfyUI 0.46.0（原生节点、动态显存、禁云端）
 │   ├── launch_rtx_vsr.py                # 隔离启动 RTX VSR 服务
 │   ├── run_two_pass.py                  # 端到端运行一采 + 3D 潜空间放大 + 二采精修 + GPU 采样 + 自动释锁
+│   ├── run_two_pass_fl2va.py            # 原生首尾帧 FL2VA（+ 可选中间帧锚点）两阶段 3D 潜空间精修
+│   ├── blender_previs.py                # Blender 4.5 LTS 无头 3D 白模预演、180° 轴线校验与俯视机位蓝图
+│   ├── blender_previs_worker.py         # Blender 内部 3D 关节人偶、纵深布景与深度图渲染引擎
+│   ├── render_flux2_from_previs.py      # Flux2-Klein 4B FP8 3D 白模空间锁帧转实拍关键帧桥接
 │   ├── run_rtx_vsr.py                   # 可选 RTX VSR 超分与原音轨逐包一致性核验
 │   ├── qa_media.py                      # CPU 全帧解码核验、并排对比视频合成、100% 裁切图、盲听写 ASR
 │   ├── summarize_run.py                 # 解析 events.jsonl 与 gpu.csv 输出各阶段真实耗时与峰值显存
@@ -57,6 +61,7 @@ minimax-h3-hq-pipeline/
 ├── docs/
 │   ├── architecture-and-audit.md        # 技术架构、B 站方案对比与低质避坑总结
 │   ├── benchmark-2026-12-06.md          # 2026-12-06 实测基准与审片记录
+│   ├── blender-previs-pipeline.md       # Blender 3D 白模预演 → Flux2 锁帧 → H3 FL2VA 实战规范与基准
 │   └── cinematic-craft-spec.md          # 电影质感 Look Bible、可变帧长序列语法与后期显影规范
 └── samples/
     ├── pass1-vs-pass2-100pct-crops.png  # 六处 100% 局部对比图
@@ -131,6 +136,6 @@ C:\AI\pi-H3\python\python.exe scripts\run_rtx_vsr.py
 
 ## 后续演进路线（Roadmap）
 
-- [ ] **图生视频 / 首尾帧二采支持**：接入 `JZL_MiniMaxH3CondSync`（二采条件同步），使首尾帧锚点在潜空间放大后自动对齐目标分辨率，用于连续短剧镜头制作。
+- [x] **3D 电影预演与原生首尾帧 FL2VA 二采主线**：已接入 Blender `4.5.10 LTS` 无头白模预演（`scripts/blender_previs.py`）+ Flux2 空间锁帧（`scripts/render_flux2_from_previs.py`）+ ComfyUI `0.46.0` 原生首尾帧两阶段精修（`scripts/run_two_pass_fl2va.py`），详阅 [`docs/blender-previs-pipeline.md`](docs/blender-previs-pipeline.md)。
 - [ ] **渐进分块二采扩展**：评估接入 `facok/comfyui-SelfLift`（`hires_tiling`），探索在 12GB 显存下稳定产出 `1.5–2.0 MP` 或 `10–15 秒` 长镜。
 - [ ] **角色一致性参考管线**：扩展 `Ref2VA` / `hybrid_fl2va_ref2va` 多图与音色参考模板。
