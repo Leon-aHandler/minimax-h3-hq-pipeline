@@ -38,7 +38,8 @@ minimax-h3-hq-pipeline/
 ├── config/
 │   ├── paths.example.json               # 本地路径配置模板（复制为 paths.local.json，已 gitignore）
 │   ├── extra-model-paths.example.yaml   # ComfyUI 模型路径挂载模板（复制为 extra-model-paths.yaml，已 gitignore）
-│   └── crop-regions.rainy-car.json      # 100% 细节对比图裁切坐标配置
+│   ├── crop-regions.rainy-car.json      # 100% 细节对比图裁切坐标配置
+│   └── luts/                            # 数学生成的 33×33×33 印刷胶片 3D LUT（Kodak 2383 / ARRI Natural）
 ├── workflows/
 │   ├── h3_t2va_turbo8_3d_latent_refine_api.json  # 已验证的 ComfyUI 原生二采 API 节点图
 │   └── rtx_vsr_ultra_1_25x_api.json              # 已验证的 NVIDIA RTX VSR ULTRA 节点图
@@ -57,12 +58,15 @@ minimax-h3-hq-pipeline/
 │   ├── run_rtx_vsr.py                   # 可选 RTX VSR 超分与原音轨逐包一致性核验
 │   ├── qa_media.py                      # CPU 全帧解码核验、并排对比视频合成、100% 裁切图、盲听写 ASR
 │   ├── summarize_run.py                 # 解析 events.jsonl 与 gpu.csv 输出各阶段真实耗时与峰值显存
-│   └── lint_h3_cinema.py                # 纯 CPU 电影质感/序列镜头/防 AI 塑料词/Murch 剪辑静态审校器
+│   ├── lint_h3_cinema.py                # 纯 CPU 电影质感/序列镜头/防 AI 塑料词/反泥塑首帧/Murch 剪辑静态审校器
+│   ├── realism_presets.py               # 分景别二采 denoise、反泥塑首帧规范与声学近场预设
+│   └── film_display_prep.py             # 纯 CPU 12-bit 光学物理显影引擎（Pro-Mist/Halation/2383 LUT/边缘光学/细颗粒）及首帧保边去砂纸
 ├── docs/
 │   ├── architecture-and-audit.md        # 技术架构、B 站方案对比与低质避坑总结
 │   ├── benchmark-2026-12-06.md          # 2026-12-06 实测基准与审片记录
 │   ├── blender-previs-pipeline.md       # Blender 3D 白模预演 → Flux2 锁帧 → H3 FL2VA 实战规范与基准
-│   └── cinematic-craft-spec.md          # 电影质感 Look Bible、可变帧长序列语法与后期显影规范
+│   ├── cinematic-craft-spec.md          # 电影质感 Look Bible、可变帧长序列语法与后期显影规范
+│   └── photorealism-software-stack.md   # 软件层画面写实质感与反“泥塑脸”实测规范（含 2026-12-09 对比基准）
 └── samples/
     ├── pass1-vs-pass2-100pct-crops.png  # 六处 100% 局部对比图
     └── pass2-latent-refine-native-av.mp4 # 1440x832 二采原生音画标杆成片
@@ -130,6 +134,15 @@ C:\AI\pi-H3\python\python.exe scripts\qa_media.py compare
 
 # 4) （可选）对二采成片运行 1.25× RTX VSR ULTRA 并逐包核验原音轨
 C:\AI\pi-H3\python\python.exe scripts\run_rtx_vsr.py
+
+# 5) 纯 CPU 12-bit 光学物理显影（Black Pro-Mist + 红橙 Halation + Kodak 2383 3D LUT + 细颗粒）
+C:\AI\pi-H3\python\python.exe scripts\film_display_prep.py `
+  --input <pass2.mp4> --output <pass2_optical.mp4> `
+  --preset kodak2383_restrained --letterbox-bar-px 27
+
+# 6) （I2VA/FL2VA 推荐）进 H3 前对 Flux2 洁净首帧做保边去砂纸预处理，防止泥塑脸
+C:\AI\pi-H3\python\python.exe scripts\film_display_prep.py --clean-keyframe `
+  --input <keyframe_raw.png> --output <keyframe_clean.png>
 ```
 
 ---
@@ -137,5 +150,6 @@ C:\AI\pi-H3\python\python.exe scripts\run_rtx_vsr.py
 ## 后续演进路线（Roadmap）
 
 - [x] **3D 电影预演与原生首尾帧 FL2VA 二采主线**：已接入 Blender `4.5.10 LTS` 无头白模预演（`scripts/blender_previs.py`）+ Flux2 空间锁帧（`scripts/render_flux2_from_previs.py`）+ ComfyUI `0.46.0` 原生首尾帧两阶段精修（`scripts/run_two_pass_fl2va.py`），详阅 [`docs/blender-previs-pipeline.md`](docs/blender-previs-pipeline.md)。
+- [x] **软件层写实质感与反“泥塑脸”主线**：已落地 12-bit 光学物理显影引擎（`scripts/film_display_prep.py` + `config/luts/*.cube`）、分景别写实采样预设（`scripts/realism_presets.py`）与反泥塑首帧门禁（`scripts/lint_h3_cinema.py`），详阅 [`docs/photorealism-software-stack.md`](docs/photorealism-software-stack.md)。
 - [ ] **渐进分块二采扩展**：评估接入 `facok/comfyui-SelfLift`（`hires_tiling`），探索在 12GB 显存下稳定产出 `1.5–2.0 MP` 或 `10–15 秒` 长镜。
 - [ ] **角色一致性参考管线**：扩展 `Ref2VA` / `hybrid_fl2va_ref2va` 多图与音色参考模板。

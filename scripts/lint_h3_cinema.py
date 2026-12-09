@@ -24,9 +24,10 @@ HARD_SLOP_BUZZWORDS: dict[str, str] = {
     "best quality": "删除，改写为材质与肤质微细节。",
     "8k": "删除，改用对焦平面与胶片细颗粒描写。",
     "4k": "删除，改用真实镜头光学与清晰对焦描写。",
-    "ultra-detailed": "替换为具体可观察纹理（湿润毛孔、织物折痕、雨珠反光）。",
-    "ultra-sharp": "替换为柔和胶片对焦描写（如 T2.4 聚焦眼部、柔和边缘与高光滚降），避免数码过锐塑料感。",
-    "photorealistic": "替换为真实皮肤不对称、物理光源动机与摄影机机械重量。",
+    "ultra-detailed": "替换为具体可观察材质（织物纹理、自然光影层次、柔和焦外）。",
+    "ultra-sharp": "替换为柔和胶片对焦描写（如 clear, natural focus），避免数码过锐与泥塑脸。",
+    "ultra-crisp": "严禁在进 H3 VAE 前的提示词中写 ultra-crisp，极易触发高频砂纸噪点塌缩成泥塑脸。",
+    "photorealistic": "删除泛词，改用平实镜头语体（如 live-action 65mm portrait, fine skin texture in clear focus）。",
     "cinematic lighting": "替换为具体光源位置、色温（如 2800K 钨丝灯）、光比（6:1）与负补光侧。",
     "dramatic lighting": "替换为具体对比光比（如 8:1 侧逆光）与阴影面吸光描述。",
     "epic": "替换为具体空间纵深、前景/中景/背景层次与焦段透视，避免泛形容词。",
@@ -38,9 +39,18 @@ HARD_SLOP_BUZZWORDS: dict[str, str] = {
 
 SOFT_BUZZWORDS = ("cinematic", "dramatic", "moody", "hilariously", "blazing")
 
+CLAY_TRIGGER_PRE_VAE_TERMS = (
+    "film grain",
+    "authentic grain",
+    "deep weathered wrinkles",
+    "deep pores",
+    "raindrops streaming down his",
+    "raindrops streaming down her",
+)
+
 OPTICAL_TOKENS = ("mm", "lens", "prime", "anamorphic", "spherical", "tripod", "handheld", "dolly", "t2", "t4", "f/")
-LIGHTING_TOKENS = ("tungsten", "practical", "negative fill", "key light", "rim light", "backlight", "sidelight", "key-to-fill", "2800k", "3200k", "5600k", "6500k", "shadow", "amber", "window")
-TEXTURE_TOKENS = ("pore", "pores", "grain", "crease", "wrinkle", "raindrop", "droplet", "steam", "damp", "fabric", "stubble", "halation", "roll-off", "wet skin")
+LIGHTING_TOKENS = ("tungsten", "practical", "negative fill", "key light", "rim light", "backlight", "sidelight", "key-to-fill", "2800k", "3200k", "5600k", "6500k", "shadow", "amber", "window", "streetlight", "twilight")
+TEXTURE_TOKENS = ("fine skin texture", "natural skin", "weave", "wool", "cotton", "crease", "steam", "damp", "fabric", "stubble", "halation", "roll-off", "wet skin", "pore", "pores", "raindrop", "droplet")
 
 PROFILES: dict[str, dict[str, float | int]] = {
     "strong_conflict_short": {
@@ -255,6 +265,15 @@ def lint_h3_project(
                 sid,
                 f"提示词包含高熵 AI 泛词：{', '.join(hard_hits)}。",
                 " ".join(f"[{w}] {HARD_SLOP_BUZZWORDS[w]}" for w in hard_hits[:3]),
+            ))
+        clay_hits = _find_word_hits(prompt, list(CLAY_TRIGGER_PRE_VAE_TERMS))
+        if clay_hits:
+            issues.append(_issue(
+                "H3_CLAY_TRIGGER_PRE_VAE",
+                "WARN",
+                sid,
+                f"进 H3 VAE 前的提示词包含泥塑脸诱发词：{', '.join(clay_hits)}。",
+                "实测证实首帧/视频前段写胶片颗粒、深皱纹或满脸大水珠会被 Video VAE 压成中频泥塑浮雕；请改用平实柔和的 fine skin texture 描写，把 35mm 颗粒留到出片后用 film_display_prep.py 叠加。",
             ))
         soft_hits = _find_word_hits(prompt, list(SOFT_BUZZWORDS))
         if len(soft_hits) >= 3:
