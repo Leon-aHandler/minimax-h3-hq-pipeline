@@ -52,10 +52,12 @@ minimax-h3-hq-pipeline/
 │   ├── run_two_pass.py                  # 端到端运行一采 + 3D 潜空间放大 + 二采精修 + GPU 采样 + 自动释锁
 │   ├── run_rtx_vsr.py                   # 可选 RTX VSR 超分与原音轨逐包一致性核验
 │   ├── qa_media.py                      # CPU 全帧解码核验、并排对比视频合成、100% 裁切图、盲听写 ASR
-│   └── summarize_run.py                 # 解析 events.jsonl 与 gpu.csv 输出各阶段真实耗时与峰值显存
+│   ├── summarize_run.py                 # 解析 events.jsonl 与 gpu.csv 输出各阶段真实耗时与峰值显存
+│   └── lint_h3_cinema.py                # 纯 CPU 电影质感/序列镜头/防 AI 塑料词/Murch 剪辑静态审校器
 ├── docs/
 │   ├── architecture-and-audit.md        # 技术架构、B 站方案对比与低质避坑总结
-│   └── benchmark-2026-12-06.md          # 2026-12-06 实测基准与审片记录
+│   ├── benchmark-2026-12-06.md          # 2026-12-06 实测基准与审片记录
+│   └── cinematic-craft-spec.md          # 电影质感 Look Bible、可变帧长序列语法与后期显影规范
 └── samples/
     ├── pass1-vs-pass2-100pct-crops.png  # 六处 100% 局部对比图
     └── pass2-latent-refine-native-av.mp4 # 1440x832 二采原生音画标杆成片
@@ -91,6 +93,9 @@ Copy-Item config\extra-model-paths.example.yaml config\extra-model-paths.yaml
 
 ```powershell
 C:\AI\pi-H3\python\python.exe scripts\run_two_pass.py --dry-run
+
+# （推荐）多镜开拍前运行纯 CPU 电影质感与序列镜头语法静态审校
+C:\AI\pi-H3\python\python.exe scripts\lint_h3_cinema.py --shots prompts\rainy-car-dialogue-v1.txt
 ```
 
 ### 3. 运行完整一采 + 3D 潜空间放大 + 二采精修（自动启停 ComfyUI 与释放 GPU）
