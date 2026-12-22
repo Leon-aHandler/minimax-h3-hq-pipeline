@@ -22,8 +22,13 @@ def main():
     parser.add_argument("--extra-model-paths", type=Path, default=resolve_repo_path(cfg["extra_model_paths"]))
     parser.add_argument("--reserve-vram", default="1.5")
     parser.add_argument("--pytorch-attention", action="store_true")
+    parser.add_argument("--cpu", action="store_true", help="Use CPU only for isolated analysis nodes")
     args = parser.parse_args()
+    launch(args, cfg)
 
+
+def launch(args: argparse.Namespace, cfg: dict, extra_argv: tuple[str, ...] = ()):
+    """Run a dedicated local server. Additional switches come from project code only."""
     comfy_source = Path(cfg["comfyui_root"]).resolve()
     comfy_deps = Path(cfg["comfyui_deps"]).resolve()
     legacy_exclude = Path(cfg["legacy_comfyui_exclude"]).resolve()
@@ -63,7 +68,7 @@ def main():
         "--user-directory", str(runtime / "user"),
         "--temp-directory", str(runtime / "temp"),
         "--extra-model-paths-config", str(extra_model_paths),
-        "--enable-dynamic-vram",
+        "--cpu" if getattr(args, "cpu", False) else "--enable-dynamic-vram",
         "--fast-disk",
         "--cache-none",
         "--reserve-vram", str(args.reserve_vram),
@@ -71,6 +76,7 @@ def main():
         "--disable-partner-nodes",
         "--disable-all-custom-nodes",
         "--disable-auto-launch",
+        *extra_argv,
     ]
     if args.pytorch_attention:
         sys.argv.append("--use-pytorch-cross-attention")

@@ -190,9 +190,14 @@ def frames_from(path: Path, selected: list[int], canvas: tuple[int, int] | None 
     }
 
 
-def inspect_pair(paths: tuple[Path, Path], directory: Path, save_contact: bool = True, expected_sizes: bool = False):
+def inspect_pair(
+    paths: tuple[Path, Path], directory: Path, save_contact: bool = True,
+    expected_sizes: bool = False, expected_frames: int = FRAMES,
+):
+    if expected_frames < 1:
+        raise ValueError("Expected a positive frame count")
     started = time.perf_counter()
-    records = [clip_evidence(path, tracks=1) for path in paths]
+    records = [clip_evidence(path, tracks=1, expected_frames=expected_frames) for path in paths]
     if expected_sizes and (
         size(records[0]["ffprobe"]) not in ((960, 544), (576, 1024))
         or size(records[1]["ffprobe"]) not in ((1440, 832), (1280, 736), (864, 1536))
@@ -200,10 +205,15 @@ def inspect_pair(paths: tuple[Path, Path], directory: Path, save_contact: bool =
         raise ValueError("Delivered clip sizes differ from standard H3 two-pass sizes")
 
     if save_contact:
-        marks = [0, 12, 19, 29, 42, 54, 66, 78, 90, 102, 112, 123]
+        if expected_frames == FRAMES:
+            marks = [0, 12, 19, 29, 42, 54, 66, 78, 90, 102, 112, 123]
+        else:
+            # Include both endpoints without requesting the same frame twice for short clips.
+            count = min(12, expected_frames)
+            marks = [round(i * (expected_frames - 1) / max(1, count - 1)) for i in range(count)]
         width, height = 360, 208
         header, row = 34, 232
-        board = Image.new("RGB", (4 * width, header + 6 * row), "#131722")
+        board = Image.new("RGB", (4 * width, header + ((len(marks) + 1) // 2) * row), "#131722")
         draw = ImageDraw.Draw(board)
         label_font = _load_font(16)
         for panel, path in enumerate(paths):
@@ -228,7 +238,10 @@ def inspect_pair(paths: tuple[Path, Path], directory: Path, save_contact: bool =
     return records
 
 
-def panel_source_ssim(source: Path, comparison: Path, panel: int, canvas: tuple[int, int], header: int) -> dict:
+def panel_source_ssim(
+    source: Path, comparison: Path, panel: int, canvas: tuple[int, int], header: int,
+    expected_frames: int = FRAMES,
+) -> dict:
     width, height = canvas
     conversion = fit(canvas) if panel == 0 else "setsar=1"
     filters = (
@@ -242,7 +255,7 @@ def panel_source_ssim(source: Path, comparison: Path, panel: int, canvas: tuple[
         "-filter_complex", filters, "-map", "[v]", "-an", "-f", "null", null_sink,
     ).stdout
     scores = [float(value) for value in re.findall(r"All:([\d.]+)", results.decode("ascii"))]
-    if len(scores) != FRAMES or min(scores) < 0.94:
+    if len(scores) != expected_frames or min(scores) < 0.94:
         raise ValueError(f"Comparison panel {panel} did not preserve source frames")
     return dict(frames_checked=len(scores), minimum=min(scores), mean=sum(scores) / len(scores))
 
@@ -255,7 +268,15 @@ def validate_comparison(comparison: dict, sources: list[dict], expected_size: tu
         raise ValueError("Comparison audio differs from the respective native audio tracks")
 
 
+def comparison_frames(records: list[dict]) -> int:
+    frames = records[0]["frames"]
+    if not isinstance(frames, int) or frames <= 0 or records[1]["frames"] != frames:
+        raise ValueError("Both inspected passes must have the same positive frame count")
+    return frames
+
+
 def comparison_video(paths: tuple[Path, Path], records: list[dict], export_dir: Path, evidence_dir: Path) -> dict:
+    expected_frames = comparison_frames(records)
     width, height = size(records[1]["ffprobe"])
     header = 64
     title_image = Image.new("RGB", (width * 2, header), "#10141e")
@@ -277,7 +298,7 @@ def comparison_video(paths: tuple[Path, Path], records: list[dict], export_dir: 
     )
     target = export_dir / COMPARISON
     if target.is_file():
-        data = clip_evidence(target, tracks=2)
+        data = clip_evidence(target, tracks=2, expected_frames=expected_frames)
     else:
         temporary = export_dir / (target.stem + ".partial.mp4")
         if temporary.exists():
@@ -295,7 +316,7 @@ def comparison_video(paths: tuple[Path, Path], records: list[dict], export_dir: 
                 "-metadata:s:a:1", "handler_name=Pass 1 native stereo",
                 "-movflags", "+faststart", temporary,
             )
-            data = clip_evidence(temporary, tracks=2)
+            data = clip_evidence(temporary, tracks=2, expected_frames=expected_frames)
             validate_comparison(data, records, (width * 2, height + header))
             temporary.rename(target)
             data["path"] = str(target)
@@ -305,7 +326,7 @@ def comparison_video(paths: tuple[Path, Path], records: list[dict], export_dir: 
 
     validate_comparison(data, records, (width * 2, height + header))
     data["panel_source_ssim"] = [
-        panel_source_ssim(source, target, panel, (width, height), header)
+        panel_source_ssim(source, target, panel, (width, height), header, expected_frames=expected_frames)
         for panel, source in enumerate(paths)
     ]
     data["captions"] = [LEFT, RIGHT]
@@ -315,8 +336,18 @@ def comparison_video(paths: tuple[Path, Path], records: list[dict], export_dir: 
 
 
 def crop_sheet(paths: tuple[Path, Path], records: list[dict], roi_path: Path, export_dir: Path) -> dict:
+    expected_frames = comparison_frames(records)
     canvas = size(records[1]["ffprobe"])
     regions = json.loads(roi_path.read_text(encoding="utf-8-sig"))
+    if not regions:
+        raise ValueError(f"Specify at least one crop in --regions {roi_path}")
+    for region in regions:
+        frame = region["frame"]
+        if not isinstance(frame, int) or not 0 <= frame < expected_frames:
+            raise ValueError(f"Crop frame {frame} outside 0..{expected_frames - 1}. Update --regions {roi_path}")
+        boxes = [region["left"], region.get("right", region["left"])]
+        if any(not (0 <= x < right <= canvas[0] and 0 <= y < bottom <= canvas[1]) for x, y, right, bottom in boxes):
+            raise ValueError(f"Crop outside {canvas[0]}x{canvas[1]} canvas: {region}. Update --regions {roi_path}")
     marks = sorted({region["frame"] for region in regions})
     layers = [frames_from(path, marks, canvas if panel == 0 else None) for panel, path in enumerate(paths)]
 
@@ -324,8 +355,6 @@ def crop_sheet(paths: tuple[Path, Path], records: list[dict], roi_path: Path, ex
     for region in regions:
         frame = region["frame"]
         boxes = [region["left"], region.get("right", region["left"])]
-        if any(not (0 <= x < right <= canvas[0] and 0 <= y < bottom <= canvas[1]) for x, y, right, bottom in boxes):
-            raise ValueError(f"Out of bounds crop rectangle: {region}")
         tiles = [layer[frame].crop(tuple(box)) for layer, box in zip(layers, boxes)]
         if tiles[0].size != tiles[1].size:
             raise ValueError(f"Left/right areas must use the same pixel dimensions: {region}")
@@ -425,14 +454,17 @@ def main():
     parser.add_argument("--regions", type=Path, default=REPO_ROOT / "config" / "crop-regions.rainy-car.json")
     parser.add_argument("--export-dir", type=Path, default=EXPORT)
     parser.add_argument("--evidence-dir", type=Path, default=EVIDENCE)
+    parser.add_argument("--frames", type=int, help=f"Expected frames in both clips for inspect (default {FRAMES})")
     args = parser.parse_args()
+    if args.frames is not None and (args.mode != "inspect" or args.frames < 1):
+        parser.error("--frames requires inspect mode and a positive frame count")
 
     paths = (args.pass1.resolve(strict=True), args.pass2.resolve(strict=True))
     args.evidence_dir.mkdir(exist_ok=True, parents=True)
     if args.mode == "asr":
         blind_asr(paths, evidence_dir=args.evidence_dir)
     elif args.mode == "inspect":
-        inspect_pair(paths, args.evidence_dir)
+        inspect_pair(paths, args.evidence_dir, expected_frames=args.frames or FRAMES)
     else:
         started = time.perf_counter()
         report = json.loads((args.evidence_dir / "technical-av-qa.json").read_text(encoding="utf-8"))

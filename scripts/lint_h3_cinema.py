@@ -13,7 +13,15 @@ import math
 from pathlib import Path
 import re
 import statistics
+import sys
 from typing import Any
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from h3_preflight import shot_warnings
+from dialogue_direction import h3_prompt
 
 
 _HAN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0002fa1f]")
@@ -91,7 +99,7 @@ def _issue(code: str, severity: str, target: str, message: str, suggestion: str)
 
 
 def _is_valid_h3_frames(n: Any) -> bool:
-    return isinstance(n, int) and not isinstance(n, bool) and n >= 5 and (n - 5) % 17 == 0
+    return isinstance(n, int) and not isinstance(n, bool) and 5 <= n <= 3600 and (n - 5) % 17 == 0
 
 
 def _detect_motion(prompt_text: str) -> str:
@@ -181,7 +189,7 @@ def lint_h3_project(
 
     shots = shots_data.get("shots") or []
     motions: list[str] = []
-    shot_frames_list: list[int] = []
+    shot_lengths: dict[str, int] = {}
     dialogue_shots = 0
     non_dialogue_shots = 0
     multi_music_in_prompt = 0
@@ -192,17 +200,24 @@ def lint_h3_project(
     for idx, shot in enumerate(shots):
         sid = str(shot.get("id") or shot.get("shot_id") or f"S{idx + 1:02d}")
         prompt = str(shot.get("prompt") or "")
+        try:
+            prompt, _ = h3_prompt(prompt)
+        except ValueError as exc:
+            issues.append(_issue("H3_PERFORMANCE_INVALID", "ERROR", sid, str(exc),
+                                 "核对表演卡、对白标签、轮次和重音。"))
         frames = shot.get("frames", default_frames)
         if not _is_valid_h3_frames(frames):
             issues.append(_issue(
                 "H3_FRAME_GRID_INVALID",
                 "ERROR",
                 sid,
-                f"帧数 {frames!r} 不满足 MiniMax H3 的 17k+5 网格。",
-                "使用 56 / 73 / 90 / 107 / 124 / 141 等 17k+5 合法帧数。",
+                f"帧数 {frames!r} 不满足 MiniMax H3 的 17k+5 网格或超出 5–3600。",
+                "优先使用 124 / 141 / 158 等 17k+5 帧数。",
             ))
         else:
-            shot_frames_list.append(int(frames))
+            shot_lengths[sid] = frames
+            for code, message, suggestion in shot_warnings(prompt, frames):
+                issues.append(_issue(code, "WARN", sid, message, suggestion))
 
         # Three-section H3 compliance
         for section in ("integrated_multimodal_description:", "overall_soundscape:", "non_diegetic_music:"):
@@ -357,18 +372,6 @@ def lint_h3_project(
                 "增加道具特写、听者沉默反应镜或动作推进空镜，使非对白镜占比 >= 25%–35%。",
             ))
 
-    if len(shot_frames_list) >= 5:
-        mean_f = statistics.mean(shot_frames_list)
-        cv_f = (statistics.pstdev(shot_frames_list) / mean_f) if mean_f > 0 else 0.0
-        if cv_f < float(cfg["min_duration_cv"]):
-            issues.append(_issue(
-                "H3_UNIFORM_FRAME_GRID",
-                "WARN",
-                project_id,
-                f"全片 {len(shot_frames_list)} 镜生成帧数高度一致（均值 {mean_f:.1f} 帧，CV={cv_f:.3f}），易落入等长切片网格。",
-                "按节拍混用 73 / 90 / 107 / 124 / 141 等可变 17k+5 帧长。",
-            ))
-
     if len(shots) >= 3 and multi_music_in_prompt > 0:
         issues.append(_issue(
             "H3_IN_PROMPT_MUSIC_FRAGMENTATION",
@@ -391,7 +394,7 @@ def lint_h3_project(
                 if not isinstance(scfg, dict):
                     continue
                 f0 = int(scfg.get("first_frame", 0))
-                f1 = int(scfg.get("stop_frame", default_frames))
+                f1 = int(scfg.get("stop_frame", shot_lengths.get(sid, default_frames)))
                 hold = int(scfg.get("hold_tail_frames", 0))
                 if f1 > f0:
                     trimmed_durs.append((f1 - f0 + hold) / fps)

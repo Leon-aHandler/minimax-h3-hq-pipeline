@@ -1,8 +1,28 @@
 # MiniMax H3 Local HQ Video Pipeline
 
+[对白表演与声音复核](docs/dialogue-direction.md) · [H3 与 Google Flow 共用知识库接入](docs/dialogue-integration.md)
+
 基于 **12GB 消费级显卡（实测 RTX 5070 12GB + 32GB RAM）**、**100% 纯本地离网运行**的 MiniMax H3 高画质原生音画视频生成工作流与工程化编排脚本。
 
 核心路线采用 B 站高播放实测验证的 **「一采稳结构 → 3D 潜空间放大 → 二采低降噪精修 → 原生 32 kHz 立体声音画解码（+ 可选 RTX VSR ULTRA）」**，在 ComfyUI `0.46.0` 原生节点体系下无需第三方插件即可产出 `1440×832`（`1.20 MP`）至 `1800×1040` 的电影写实质感视频，并自带口型同步的中文对白、环境音与配乐。
+
+---
+
+## 先选入口，再检查镜头
+
+**收片后统一走[共享后期与交付](docs/shared-post.md)**。用 `scripts/post_delivery.py` 读取 H3 镜头表、Drama Studio 装配清单、Flow 时间线或[混剪时间线](examples/mixed-delivery.json)，一次完成剪辑、调色、四轨混音、字幕、非编导出和质检。两个生成引擎各自运行。
+
+使用已登录的 Google Flow 网页制作竖屏短片，可选独立的 [Omni 1.2 Flash 工作流](docs/google-flow-omni.md) 和 [`$google-flow-omni` 项目技能](.agents/skills/google-flow-omni/SKILL.md)。云端生成，本地 CPU 收片、盲听写和剪辑。下方 H3 路线仍可独立离网运行。
+
+多镜头制作从[本地短镜头制作与复核](docs/production-upgrade.md)开始。可用同一份资产表做首中尾预演、候选选片与分阶段二采，再用[分层合成](docs/layer-compositing.md)、[剪辑清单](examples/rainy-sequence.json)和[首采盲审](docs/review-previews.md)复核。可选模型与检查点不会改写冻结基线。显卡忙时单卡入口默认每 30 分钟复查一次。
+
+| 任务 | 入口 | 实际执行 |
+|---|---|---|
+| 文生视频与雨夜基线 | `scripts/run_two_pass.py` | 纯文本两采，默认保留两版 |
+| 已有首帧或首尾帧 | `scripts/run_two_pass_fl2va.py` | 直接读取图片。加 `--review-motion` 保留一采并输出逐帧对照 |
+| 多人站位、遮挡、明显推拉 | [`scripts/run_previs_shot.py`](scripts/run_previs_shot.py) | 分阶段调用 Blender、Flux2、H3，默认仅做 CPU 预演 |
+
+Blender 不会随前两个命令自动启动。先读[画面异常排查与复核方法](docs/shot-diagnostics.md)，或用[举重镜头示例](examples/gym-pullback.json)试跑[分阶段预演](docs/blender-previs-pipeline.md)。已有视频也可直接查跳切，不必重新生成。
 
 ---
 
@@ -152,4 +172,5 @@ C:\AI\pi-H3\python\python.exe scripts\film_display_prep.py --clean-keyframe `
 - [x] **3D 电影预演与原生首尾帧 FL2VA 二采主线**：已接入 Blender `4.5.10 LTS` 无头白模预演（`scripts/blender_previs.py`）+ Flux2 空间锁帧（`scripts/render_flux2_from_previs.py`）+ ComfyUI `0.46.0` 原生首尾帧两阶段精修（`scripts/run_two_pass_fl2va.py`），详阅 [`docs/blender-previs-pipeline.md`](docs/blender-previs-pipeline.md)。
 - [x] **软件层写实质感与反“泥塑脸”主线**：已落地 12-bit 光学物理显影引擎（`scripts/film_display_prep.py` + `config/luts/*.cube`）、分景别写实采样预设（`scripts/realism_presets.py`）与反泥塑首帧门禁（`scripts/lint_h3_cinema.py`），详阅 [`docs/photorealism-software-stack.md`](docs/photorealism-software-stack.md)。
 - [ ] **渐进分块二采扩展**：评估接入 `facok/comfyui-SelfLift`（`hires_tiling`），探索在 12GB 显存下稳定产出 `1.5–2.0 MP` 或 `10–15 秒` 长镜。
-- [ ] **角色一致性参考管线**：扩展 `Ref2VA` / `hybrid_fl2va_ref2va` 多图与音色参考模板。
+- [x] [Ref2VA 多图和 Fun ControlNet 视频控制实验入口](docs/h3-variants.md)已通过本地节点校验。
+- [ ] 比较多图参考的跨镜稳定性与实机成本，评估混合参考及音色引导。

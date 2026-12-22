@@ -6,6 +6,7 @@ import asyncio
 from datetime import datetime
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,9 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from config_loader import load_config, load_gpu_lease_tools, resolve_repo_path
+from gpu_guard import AlreadyComplete, acquire_when_idle
+from h3_preflight import sha256
+from run_two_pass import verify_service
 
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 WIDTH, HEIGHT = 1440, 832
@@ -199,6 +203,77 @@ async def submit_and_wait(client: aiohttp.ClientSession, uri: str, nodes: dict, 
         raise RuntimeError(f"No history returned for {prompt_id}")
 
 
+def prepare_jobs(jobs, width, height, steps):
+    """Pin the input bytes before queueing. A receipt belongs to a single candidate."""
+    seen = set()
+    prepared = []
+    if not jobs:
+        raise ValueError("Empty Flux batch")
+    for job in jobs:
+        output = Path(job["out"]).resolve()
+        if output in seen:
+            raise ValueError(f"Duplicate candidate output: {output}")
+        seen.add(output)
+        if not re.fullmatch(r"[\w.-]+", job["name"]) or job["name"] in (".", ".."):
+            raise ValueError("Expected a filename-safe candidate name")
+        paths = [Path(p).resolve(strict=True) for p in (job["whitebox"], *job.get("refs", []))]
+        request = {"name": job["name"], "seed": int(job["seed"]), "prompt": job["prompt"],
+                   "size": [width, height], "steps": steps, "inputs": [sha256(p) for p in paths]}
+        prepared.append(dict(job, out=str(output), _paths=paths, _request=request))
+    return prepared
+
+
+def receipt_path(out: Path) -> Path:
+    return out.with_suffix(out.suffix + ".flux.json")
+
+
+def candidate_complete(job):
+    out = Path(job["out"])
+    path = receipt_path(out)
+    if not path.exists():
+        if out.exists():
+            raise FileExistsError(f"Unverified candidate already exists: {out}")
+        return False
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if record["request"] != job["_request"]:
+        raise ValueError(f"Different Flux input for {out}. Use a fresh output path.")
+    if not out.exists():
+        return False
+    if record["sha256"] != sha256(out):
+        raise ValueError(f"Flux output changed: {out}")
+    return True
+
+
+def batch_complete(jobs):
+    # Check *all* jobs, even after the first pending item, before occupying the GPU.
+    hashes = {p: sha256(p) for p in {src for job in jobs for src in job["_paths"]}}
+    states = []
+    for job in jobs:
+        if job["_request"]["inputs"] != [hashes[p] for p in job["_paths"]]:
+            raise ValueError("Flux reference changed while waiting")
+        states.append(candidate_complete(job))
+    return all(states)
+
+
+def publish_candidate(job, raw_path: Path):
+    out = Path(job["out"])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    pending = out.with_name(out.name + "." + uuid.uuid4().hex + ".partial")
+    try:
+        shutil.copyfile(raw_path, pending)
+        with Image.open(pending) as im:
+            if im.format != "PNG" or list(im.size) != job["_request"]["size"]:
+                raise ValueError(f"Unexpected Flux output: {im.format}, {im.size}")
+            im.load()
+        if out.exists():
+            raise FileExistsError(out)
+        # Publish the receipt first so a waiting client never accepts an incomplete PNG.
+        write_json(receipt_path(out), {"request": job["_request"], "sha256": sha256(pending)})
+        pending.rename(out)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
 async def run_jobs(uri: str, jobs: list[dict], runtime: Path, width: int, height: int, steps: int) -> list[dict]:
     timeout = aiohttp.ClientTimeout(total=30)
     async with aiohttp.ClientSession(timeout=timeout, trust_env=False) as client:
@@ -206,7 +281,9 @@ async def run_jobs(uri: str, jobs: list[dict], runtime: Path, width: int, height
             try:
                 async with client.get(f"{uri}/system_stats") as r:
                     if r.status == 200:
+                        verify_service(await r.json(), runtime / "raw")
                         break
+                    r.raise_for_status()
             except (aiohttp.ClientError, TimeoutError):
                 await asyncio.sleep(1)
         else:
@@ -216,11 +293,15 @@ async def run_jobs(uri: str, jobs: list[dict], runtime: Path, width: int, height
         input_dir.mkdir(parents=True, exist_ok=True)
         results = []
         for idx, job in enumerate(jobs):
+            if candidate_complete(job):
+                results.append({"name": job["name"], "out": job["out"], "skipped": True})
+                continue
             staged_names = []
-            all_refs = [Path(job["whitebox"]).resolve(strict=True)] + [Path(r).resolve(strict=True) for r in job.get("refs", [])]
-            for ridx, src in enumerate(all_refs):
+            for ridx, src in enumerate(job["_paths"]):
                 dst_name = f"previs_{idx}_{ridx}_{src.name}"
                 shutil.copyfile(src, input_dir / dst_name)
+                if sha256(input_dir / dst_name) != job["_request"]["inputs"][ridx]:
+                    raise ValueError(f"Reference changed while staging: {src}")
                 staged_names.append(dst_name)
 
             nodes = build_flux2_previs_graph(
@@ -236,13 +317,11 @@ async def run_jobs(uri: str, jobs: list[dict], runtime: Path, width: int, height
             hist = await submit_and_wait(client, uri, nodes)
             elapsed = round(time.perf_counter() - t0, 2)
             images = hist["outputs"]["13"]["images"]
-            raw_path = runtime / "raw" / images[0]["subfolder"] / images[0]["filename"]
+            raw_path = (runtime / "raw" / images[0]["subfolder"] / images[0]["filename"]).resolve(strict=True)
+            if not raw_path.is_relative_to((runtime / "raw").resolve()):
+                raise ValueError("Output outside the isolated runtime")
             out_path = Path(job["out"]).resolve()
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(raw_path, out_path)
-            with Image.open(out_path) as im:
-                if im.size != (width, height):
-                    raise RuntimeError(f"Unexpected output size {im.size} != {(width, height)}")
+            publish_candidate(job, raw_path)
             print(f"[FLUX2_OK] {job['name']} -> {out_path.name} (seed={job['seed']}, {elapsed}s)", flush=True)
             results.append({"name": job["name"], "out": str(out_path), "seed": int(job["seed"]), "seconds": elapsed})
         return results
@@ -303,18 +382,20 @@ def main():
         print(json.dumps({"dry_run": True, "count": len(checks), "jobs": checks}, ensure_ascii=False, indent=2))
         return
 
-    GpuLease, check_queue, probe_port, lease_status = load_gpu_lease_tools(cfg)
-    runtime = resolve_repo_path(cfg["runtime_dir"]) / "flux2_previs"
-    runtime.mkdir(parents=True, exist_ok=True)
+    jobs = prepare_jobs(jobs, args.width, args.height, args.steps)
+    GpuLease, _, probe_port, lease_status = load_gpu_lease_tools(cfg)
+    runtime = resolve_repo_path(cfg["runtime_dir"]) / "flux2_previs" / uuid.uuid4().hex
     extra_paths = args.extra_model_paths.resolve() if args.extra_model_paths else resolve_repo_path(cfg["extra_model_paths"])
     lease = GpuLease("h3_quality", port=args.port, purpose="blender-flux2-previs")
     uri = f"http://127.0.0.1:{args.port}"
     proc = None
     try:
-        for port in (8192, 8194, 8195, args.port):
-            if probe_port(port) and (port == args.port or check_queue(f"http://127.0.0.1:{port}")["busy"]):
-                raise RuntimeError(f"ComfyUI port {port} is unavailable")
-        write_json(runtime / "gpu-lease.json", lease.acquire())
+        record = acquire_when_idle(lease, cfg, args.port, complete=lambda: batch_complete(jobs))
+    except AlreadyComplete:
+        print(json.dumps({"skipped": True, "count": len(jobs)}))
+        return
+    try:
+        write_json(runtime / "gpu-lease.json", record)
         with (runtime / "comfy.log").open("ab") as logs:
             proc = subprocess.Popen(
                 [
@@ -336,7 +417,7 @@ def main():
                 proc.kill()
                 proc.wait(timeout=10)
         listening = probe_port(args.port)
-        released = lease.release() if getattr(lease, "lease", None) is not None and not listening else False
+        released = not listening and lease.release()
         cleanup = {
             "finished_at": datetime.now().astimezone().isoformat(timespec="seconds"),
             "port_listening": listening,
@@ -345,6 +426,8 @@ def main():
         }
         write_json(runtime / "shutdown.json", cleanup)
         print(json.dumps(cleanup, ensure_ascii=False), flush=True)
+        if not released:
+            raise RuntimeError(f"Check server {args.port} and lease before retrying")
 
 
 if __name__ == "__main__":

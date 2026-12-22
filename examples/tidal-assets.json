@@ -1,0 +1,28 @@
+{
+  "scene": {
+    "world_color": "#a5c2ce", "depth_near": 1.0, "depth_span": 45.0,
+    "lights": [
+      {"name": "Low west sun", "type": "SUN", "location": [9, 7, 6], "target": [0, 0, 0], "energy": 5.0, "angle_deg": 1.4, "color": "#ffdfae"},
+      {"name": "Sky bounce", "type": "AREA", "location": [-6, -4, 12], "target": [0, 4, 2], "size": 16, "energy": 700, "color": "#b1ceec"}
+    ],
+    "set_pieces": [
+      {"name": "tidal_flat", "location": [0, 16, -0.05], "size": [64, 64, 0.1], "color": "#748888", "roughness": 0.31},
+      {"name": "beacon_post", "type": "cylinder", "location": [7, 11, 2.2], "height": 4.4, "radius": 0.52, "color": "#f1e6d1"},
+      {"name": "beacon_cap", "type": "cylinder", "location": [7, 11, 4.45], "height": 0.45, "radius": 0.73, "color": "#b34d31"},
+      {"name": "slipway", "location": [5.5, 11, 0.2], "size": [7.0, 1.2, 0.4], "color": "#796457"}
+    ]
+  },
+  "assets": {
+    "archback": {
+      "proxy": {"kind": "tidewalker", "height_m": 5.2, "pose": "planted", "coat_color": "#426568", "accent_color": "#cfceae"},
+      "views": {
+        "three_quarter": {"description": "Three-quarter view of a six-legged tide grazer, chipped green-grey shell with a single ivory center plate, two tiny cyan eyes under one ivory brow."},
+        "front": {"description": "Seen nearly head on, its domed ivory brow spans two widely spaced cyan eyes. The central ivory shell plate rises above four dark ones."}
+      }
+    },
+    "warden": {
+      "proxy": {"height_m": 1.75, "coat_color": "#cf733b", "pants_color": "#253850"},
+      "views": {"back": {"description": "An adult coastal surveyor seen from behind, orange windbreaker, navy trousers, dark boots."}}
+    }
+  }
+}

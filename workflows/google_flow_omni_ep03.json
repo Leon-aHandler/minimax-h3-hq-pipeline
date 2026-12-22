@@ -1,0 +1,186 @@
+{
+  "name": "EP03 · 还是第一版吧 · Omni",
+  "model": "Omni 1.2 Flash",
+  "ratio": "9:16",
+  "fps": 24,
+  "width": 1080,
+  "total_frames": 720,
+  "references": "runtime/ep03-test01/keys",
+  "style": "Vertical 9:16, preserve exactly the original hand-painted 3D animated character design, matte brush textures, clothing and warm afternoon office lighting of the reference. Subtle, dry Chinese workplace comedy, realistic weight and natural movement. Crisp, naturally fast conversational standard Mandarin, clear synchronized audio. No captions, no text, no voice-over, no music.",
+  "shots": [
+    {
+      "id": "O",
+      "title": "两个蓝",
+      "seconds": 4,
+      "start": "08.png",
+      "prompt": "Locked low tabletop close-up. The office manager in glasses peers from one almost identical blue paper cup to the other and taps the rim of just one. The middle-aged manager speaks Mandarin in a firm, slightly congested medium-low male voice, brisk and matter-of-fact. He starts at 0.25 s, pauses only a beat after 蓝吧 and finishes by 3.35 s: “这个蓝吧，感觉还是差点意思。” He looks up at the designer beyond the camera. Soft fingertip on paper, low air conditioner hum. No other voice.",
+      "edits": [
+        {
+          "in": 0.15,
+          "out": 3.65,
+          "frames": 79,
+          "subs": [
+            [
+              0.25,
+              1.45,
+              "这个蓝吧"
+            ],
+            [
+              1.5,
+              3.58,
+              "感觉还是差点意思。"
+            ]
+          ]
+        }
+      ],
+      "check": "两只蓝纸杯都留下，像在做重大决策。听清「蓝」。"
+    },
+    {
+      "id": "A",
+      "title": "周一问档位，零报时间差",
+      "seconds": 8,
+      "start": "01.png",
+      "prompt": "8-second video, two beats. Begin on this exact shot. The lanky young Chinese office worker with a white earbud glances up at the glass meeting-room door then quietly turns the humidifier knob one click. A very thin thread of vapor rises. At 0.3 seconds he speaks to his earbud in a young male voice, medium-low, slightly lazy, dry, quick Northern Mandarin, in one breath: “零，开几档能让他们早点开完会？” He finishes by 3.7s and closes his mouth. At 3.8s CUT to a tight insert of his black smartphone in his left hand in the same office, only a thin glowing cyan ring with one amber dot on a black screen. The ring pulses as a distinctly FEMALE young adult assistant voice answers briskly through the earpiece, bright precise diction with only a fraction of a second pause: “一档。里面一小时，外面一分钟。” No extra words. Quiet air conditioning and gentle mist.",
+      "edits": [
+        {
+          "in": 0.08,
+          "out": 3.79,
+          "frames": 89,
+          "subs": [
+            [
+              0.7,
+              1.29,
+              "零"
+            ],
+            [
+              1.32,
+              3.49,
+              "开几档能让他们早点开完会？"
+            ]
+          ]
+        },
+        {
+          "in": 4.67,
+          "out": 8,
+          "frames": 68,
+          "subs": [
+            [
+              4.91,
+              5.55,
+              "一档"
+            ],
+            [
+              5.63,
+              7.97,
+              "里面一小时，外面一分钟。"
+            ]
+          ]
+        }
+      ],
+      "check": "周一说完才切手机，零用清晰女声。复听「他们」。若串声，拆分为两条，手机镜用 02.png。"
+    },
+    {
+      "id": "B",
+      "title": "空纸盒",
+      "seconds": 6,
+      "start": "03.png",
+      "prompt": "Stay in the same waist-up framing. The manager steps out of the meeting room carrying an EMPTY pale blue tissue carton. He dabs his irritated red nose with the very last tissue, sniffs, then lowers the tissue to notice a thread of mist low on his left and calls to a colleague off screen. The middle-aged manager speaks Mandarin in a firm, slightly congested medium-low male voice, brisk and matter-of-fact. At 1.9 seconds he says in one casual breath: “哎，周一，这什么东西啊？” Curious for only a moment, he continues toward the supply shelf. Quiet door latch, sniff and paper rustle. No one answers in this shot.",
+      "edits": [
+        {
+          "in": 0,
+          "out": 4.75,
+          "frames": 109,
+          "subs": [
+            [
+              1.86,
+              3.08,
+              "哎，周一"
+            ],
+            [
+              3.09,
+              4.6,
+              "这什么东西啊？"
+            ]
+          ]
+        }
+      ],
+      "check": "鼻炎、空盒、最后一张纸清楚。经理只把它当普通小电器。"
+    },
+    {
+      "id": "C",
+      "title": "新买的加湿器",
+      "seconds": 4,
+      "start": "04.png",
+      "prompt": "Over-the-shoulder reaction, medium close-up. The lanky young Chinese office worker in the sage overshirt with the white earbud is already leaving with his backpack. He casually glances back over his shoulder, shifts one strap, replies without thinking, suppresses a tiny smile then turns and walks away. Young male voice, medium-low, slightly lazy, dry, quick Northern Mandarin. At 0.25 s, no long pause after the first word: “哦，新买的加湿器。” Finish by 2.5 s. Faint canvas rustle and feet on carpet. No second voice.",
+      "edits": [
+        {
+          "in": 0.1,
+          "out": 3.45,
+          "frames": 76,
+          "subs": [
+            [
+              0.22,
+              2.62,
+              "哦，新买的加湿器。"
+            ]
+          ]
+        }
+      ],
+      "check": "回半个肩膀，别演成心虚，不讲装置用途。"
+    },
+    {
+      "id": "D",
+      "title": "拿纸",
+      "seconds": 4,
+      "start": "07.png",
+      "prompt": "Close insert on the supply shelf. At 0.3 s the manager's hand immediately lifts the full blue carton with the tissue protruding and carries it right, completely out of shot by 1.5 s. The empty carton on the left stays still. Dry cardboard scrape, tissue rustle and one off-camera nose sniff just as the fresh box leaves frame. Locked shot. No speech.",
+      "edits": [
+        {
+          "in": 0.12,
+          "out": 1.65,
+          "frames": 30
+        }
+      ],
+      "check": "观众看清空盒留下，新纸被拿走。"
+    },
+    {
+      "id": "E",
+      "title": "路过拧满",
+      "seconds": 6,
+      "start": "05.png",
+      "end": "05end.png",
+      "prompt": "Stay in ONE static medium wide shot. The manager already has fresh tissues under his left arm. His right fingertips casually twist the humidifier dial all the way clockwise and release while he is turning to return to the meeting, without stopping. The middle-aged manager speaks Mandarin in a firm, slightly congested medium-low male voice, brisk and matter-of-fact. Only line, 0.5 to 1.55 s: “早该买了。” The previous thin mist immediately becomes a vigorous continuous column of white vapor. He walks through the doorway, back to camera. The glass door closes behind him, soft latch at the end. The plume keeps rising. No reaction to the machine, no cutaway or dramatic sound.",
+      "edits": [
+        {
+          "in": 0,
+          "out": 5.85,
+          "frames": 128,
+          "subs": [
+            [
+              0.46,
+              1.65,
+              "早该买了。"
+            ]
+          ]
+        }
+      ],
+      "check": "手、旋钮和浓雾同框。新纸带回会议室，门合拢，无悬疑重音。"
+    },
+    {
+      "id": "F",
+      "title": "擦玻璃",
+      "seconds": 6,
+      "start": "06.png",
+      "end": "06end.png",
+      "prompt": "One uninterrupted locked shot. The cleaner in yellow gloves pulls the squeegee down across the glass once. Behind this stroke, accelerated history erupts across the meeting table: tiny roofs rise around the blue cup, paper walls spread, a cup pagoda is built tier by tier, red flags flutter and tiny lanterns light up. Outside the glass the woman moves at normal speed. By 4 s she has lowered the squeegee. She lifts her orange-nozzle spray bottle and inspects it with one skeptical eyebrow. Hold her expression to the end. Rubber squeak and water, then a small plastic creak and quiet room tone. Absolutely no dialogue or music.",
+      "edits": [
+        {
+          "in": 0.04,
+          "out": 5.98,
+          "frames": 141
+        }
+      ],
+      "check": "城从桌上长出。阿姨看喷瓶，最后一拍保持无对白。"
+    }
+  ]
+}

@@ -7,7 +7,6 @@ import csv
 from datetime import datetime
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 from threading import Event, Thread
@@ -21,6 +20,9 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from config_loader import REPO_ROOT, load_config, load_gpu_lease_tools, resolve_repo_path
+from dialogue_direction import h3_prompt
+from h3_preflight import preflight, show_warnings
+from gpu_guard import AlreadyComplete, OutputReceipt, acquire_when_idle, copy_new
 
 UPSCALE_MODEL = "minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors"
 TURBO8_LORA = "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
@@ -79,12 +81,15 @@ def build_graph(
         4, "VAELoader", "H3 stereo audio VAE",
         vae_name="minimax_h3_audio_vae_fp32.safetensors",
     )
+    prompt_text, listening_sheet = h3_prompt(prompt_text)
     cond = add(
         5, "MiniMaxH3ImageToVideo", "Original text-only T2VA, no input images",
         clip=clip, vae=video_vae,
         width=pass1_size[0], height=pass1_size[1], length=frames,
         prompt=prompt_text,
     )
+    if listening_sheet:
+        nodes["5"]["_meta"]["performance_review"] = listening_sheet
     guider = add(6, "BasicGuider", "Shared positive conditioning / CFG1", model=model, conditioning=cond)
     sampler = add(8, "KSamplerSelect", "RES multistep", sampler_name="res_multistep")
     noise1 = add(7, "RandomNoise", "First sampling seed", noise_seed=seeds[0])
@@ -159,6 +164,16 @@ def gpu_samples(target: Path, stop: Event, marker: dict[str, str]):
             stop.wait(0.7)
 
 
+def verify_service(stats: dict, expected_raw: Path):
+    """Refuse to post a graph to an unrelated service that won the port race."""
+    argv = stats.get("system", {}).get("argv", [])
+    if not isinstance(argv, list) or argv.count("--output-directory") != 1:
+        raise RuntimeError("Cannot identify ComfyUI output directory")
+    pos = argv.index("--output-directory") + 1
+    if pos >= len(argv) or Path(argv[pos]).resolve() != expected_raw.resolve():
+        raise RuntimeError("Another ComfyUI service is using this port")
+
+
 async def execute(uri: str, attempt: Path, args: argparse.Namespace, nodes: dict, marker: dict[str, str]):
     timeout = aiohttp.ClientTimeout(total=15)
     async with aiohttp.ClientSession(timeout=timeout, trust_env=False) as client:
@@ -166,7 +181,9 @@ async def execute(uri: str, attempt: Path, args: argparse.Namespace, nodes: dict
             try:
                 async with client.get(uri + "/system_stats") as response:
                     response.raise_for_status()
-                    write_json(attempt / "system-stats.json", await response.json())
+                    stats = await response.json()
+                    verify_service(stats, getattr(args, "expected_raw", attempt.parent / "raw"))
+                    write_json(attempt / "system-stats.json", stats)
                     break
             except (aiohttp.ClientError, TimeoutError):
                 await asyncio.sleep(1)
@@ -180,9 +197,10 @@ async def execute(uri: str, attempt: Path, args: argparse.Namespace, nodes: dict
                 response.raise_for_status()
                 schemas[kind] = (await response.json())[kind]
         write_json(attempt / "node-schemas.json", schemas)
-        choices = schemas["LatentUpscaleModelLoader"]["input"]["required"]["model_name"][1]["options"]
-        if UPSCALE_MODEL not in choices:
-            raise RuntimeError(f"Latent upscaler not listed at startup: {choices}")
+        if "LatentUpscaleModelLoader" in schemas:
+            choices = schemas["LatentUpscaleModelLoader"]["input"]["required"]["model_name"][1]["options"]
+            if UPSCALE_MODEL not in choices:
+                raise RuntimeError(f"Latent upscaler not listed at startup: {choices}")
 
         client_id = str(uuid.uuid4())
         async with client.ws_connect(uri + f"/ws?clientId={client_id}") as socket:
@@ -193,15 +211,21 @@ async def execute(uri: str, attempt: Path, args: argparse.Namespace, nodes: dict
                 write_json(attempt / "submission.json", receipt)
                 response.raise_for_status()
             prompt_id = receipt["prompt_id"]
-            print(f"Submitted {prompt_id} ({args.pass1_width}x{args.pass1_height} -> {args.width}x{args.height}, {args.recipe})", flush=True)
+            kind = args.recipe
+            if kind not in ("sam", "depth"):
+                kind = f"{args.pass1_width}x{args.pass1_height} -> {args.width}x{args.height}, {kind}"
+            print(f"Submitted {prompt_id} ({kind})", flush=True)
 
             event_path = attempt / "events.jsonl"
             stage_begin = time.perf_counter()
             with event_path.open("w", encoding="utf-8", buffering=1) as stream:
                 finished = False
                 while not finished:
+                    remaining = args.deadline - (time.perf_counter() - stage_begin)
+                    if remaining <= 0:
+                        raise TimeoutError(f"Deadline reached for submitted prompt {prompt_id}")
                     try:
-                        message = await socket.receive(timeout=15)
+                        message = await socket.receive(timeout=min(15, remaining))
                     except TimeoutError:
                         async with client.get(uri + f"/history/{prompt_id}") as response:
                             if (await response.json()).get(prompt_id):
@@ -228,7 +252,9 @@ async def execute(uri: str, attempt: Path, args: argparse.Namespace, nodes: dict
                         node_key = data.get("node")
                         marker["node"] = node_key or ""
                         if node_key is not None:
-                            print(f"{stamp - stage_begin:7.2f}s  {node_key:>2}  {nodes[node_key]['_meta']['title']}", flush=True)
+                            node = nodes[node_key]
+                            title = node.get("_meta", {}).get("title", node["class_type"])
+                            print(f"{stamp - stage_begin:7.2f}s  {node_key:>2}  {title}", flush=True)
                     if name in {"execution_success", "execution_error", "execution_interrupted"}:
                         finished = True
 
@@ -280,13 +306,13 @@ def main():
         ("width", args.width),
         ("height", args.height),
     ):
-        if dim_val % 32:
-            parser.error(f"{dim_name} ({dim_val}) must be a multiple of 32")
-    if args.frames < 5 or (args.frames - 5) % 17 != 0:
+        if dim_val < 32 or dim_val % 32:
+            parser.error(f"{dim_name} ({dim_val}) must be a positive multiple of 32")
+    if not 5 <= args.frames <= 3600 or (args.frames - 5) % 17 != 0:
         parser.error(f"frames ({args.frames}) must follow MiniMax H3 17k+5 grid (e.g. 124, 141, 158)")
 
     prompt_path = resolve_repo_path(args.prompt_file)
-    prompt_text = prompt_path.read_text(encoding="utf-8").strip()
+    prompt_text = prompt_path.read_text(encoding="utf-8-sig").strip()
     nodes = build_graph(
         pass1_size=(args.pass1_width, args.pass1_height),
         pass2_size=(args.width, args.height),
@@ -299,22 +325,25 @@ def main():
         pass2_steps=args.pass2_steps,
     )
 
+    try:
+        plan = preflight(nodes)
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.dry_run:
-        print(json.dumps({"dry_run": True, "nodes": len(nodes), "prompt_file": str(prompt_path)}, ensure_ascii=False, indent=2))
+        print(json.dumps({"dry_run": True, "nodes": len(nodes), "prompt_file": str(prompt_path), "preflight": plan}, ensure_ascii=False, indent=2))
         return
 
+    show_warnings(plan)
     runtime_dir = resolve_repo_path(cfg["runtime_dir"])
     exports_dir = resolve_repo_path(cfg["exports_dir"])
-    if args.publish and any((exports_dir / name).exists() for name in OUTPUTS.values()):
-        parser.error(f"Published outputs already exist in {exports_dir}")
-
     runtime_dir.mkdir(parents=True, exist_ok=True)
     attempt = runtime_dir / ("run-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
     attempt.mkdir()
     write_json(attempt / "workflow-api.json", nodes)
+    write_json(attempt / "preflight.json", plan)
     write_json(attempt / "configuration.json", {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()})
 
-    GpuLease, check_comfy_queue, probe_port, status = load_gpu_lease_tools(cfg)
+    GpuLease, _, probe_port, status = load_gpu_lease_tools(cfg)
     marker = {"node": "startup"}
     stopping = Event()
     monitor = Thread(target=gpu_samples, daemon=True, args=(attempt / "gpu.csv", stopping, marker))
@@ -323,14 +352,18 @@ def main():
     uri = f"http://127.0.0.1:{args.port}"
     creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
-    monitor.start()
+    target = exports_dir if args.publish else attempt / "candidates"
+    receipt = OutputReceipt(runtime_dir, [target / name for name in OUTPUTS.values()], nodes,
+                            attention=args.pytorch_attention)
     try:
-        for port in (8192, 8194, 8195, args.port):
-            if probe_port(port):
-                queue = check_comfy_queue(f"http://127.0.0.1:{port}")
-                if port == args.port or queue["busy"]:
-                    raise RuntimeError(f"ComfyUI port {port} is unavailable")
-        write_json(attempt / "gpu-lease.json", lease.acquire())
+        acquired = acquire_when_idle(lease, cfg, args.port, complete=receipt.complete)
+    except AlreadyComplete:
+        print(json.dumps({"skipped": True, **receipt.result}, ensure_ascii=False))
+        return
+    started = time.perf_counter()
+    try:
+        write_json(attempt / "gpu-lease.json", acquired)
+        monitor.start()
         launch_options = ["--port", str(args.port), "--runtime-dir", str(runtime_dir)]
         if args.pytorch_attention:
             launch_options.append("--pytorch-attention")
@@ -343,7 +376,6 @@ def main():
             entry = asyncio.run(execute(uri, attempt, args, nodes, marker))
 
         exports = {}
-        target = exports_dir if args.publish else attempt / "candidates"
         target.mkdir(parents=True, exist_ok=True)
         for node_id, canonical in OUTPUTS.items():
             artifacts = [
@@ -358,10 +390,12 @@ def main():
             item = artifacts[0]
             source = runtime_dir / "raw" / item["subfolder"] / item["filename"]
             full_path = target / canonical
-            shutil.copyfile(source, full_path)
+            copy_new(source, full_path, runtime_dir / "raw")
             exports[node_id] = {"original": str(source), "copy": str(full_path), "bytes": full_path.stat().st_size}
         write_json(attempt / "exports.json", exports)
-        print(json.dumps(exports, ensure_ascii=False, indent=2), flush=True)
+        write_json(attempt / "result.json", {"elapsed_s": round(time.perf_counter() - started, 3),
+                                           "evidence_dir": str(attempt)})
+        receipt.save(exports)
     finally:
         marker["node"] = "shutdown"
         if proc and proc.poll() is None:
@@ -372,7 +406,7 @@ def main():
                 proc.kill()
                 proc.wait(timeout=10)
         listen = probe_port(args.port)
-        released = lease.release() if getattr(lease, "lease", None) is not None else False
+        released = not listen and lease.release()
         write_json(
             attempt / "shutdown.json",
             {
@@ -384,7 +418,11 @@ def main():
             },
         )
         stopping.set()
-        monitor.join(timeout=8)
+        if monitor.ident is not None:
+            monitor.join(timeout=8)
+        if not released:
+            raise RuntimeError(f"Check GPU lease and port {args.port}: {attempt}")
+    print(json.dumps(exports, ensure_ascii=False, indent=2), flush=True)
 
 
 if __name__ == "__main__":

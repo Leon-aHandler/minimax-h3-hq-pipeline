@@ -1,0 +1,42 @@
+{
+  "scene_id": "gym_pullback",
+  "title": "肩后近景拉至全身",
+  "actors": [
+    {"id": "athlete", "label": "运动员", "location": [0, 0, 0], "height_m": 1.78, "yaw_deg": 0, "coat_color": "#445572", "pants_color": "#292930"}
+  ],
+  "set_pieces": [
+    {"name": "floor", "location": [0, 0, -0.13], "size": [20, 20, 0.1], "color": "#403830"},
+    {"name": "platform", "location": [0, 0.55, -0.04], "size": [3.6, 3.6, 0.08], "color": "#976744"},
+    {"name": "bar", "type": "cylinder", "location": [0, 0.48, 0.225], "radius": 0.015, "height": 2.2, "rotation_deg": [0, 90, 0], "color": "#cccccc", "metallic": 0.6},
+    {"name": "left", "type": "cylinder", "location": [-0.81, 0.48, 0.225], "radius": 0.225, "height": 0.22, "rotation_deg": [0, 90, 0], "color": "#ab3027"},
+    {"name": "right", "type": "cylinder", "location": [0.81, 0.48, 0.225], "radius": 0.225, "height": 0.22, "rotation_deg": [0, 90, 0], "color": "#ab3027"},
+    {"name": "wall", "location": [0, 5, 2.75], "size": [15, 0.2, 5.5], "color": "#333640"},
+    {"name": "column_l", "location": [-2.2, 1.8, 2], "size": [0.2, 0.2, 4.16], "color": "#14171b"},
+    {"name": "column_r", "location": [2.2, 1.8, 2], "size": [0.2, 0.2, 4.16], "color": "#14171b"}
+  ],
+  "lights": [
+    {"type": "AREA", "location": [-0.5, 1.5, 3.6], "target": [0, 0, 1.2], "energy": 530, "size": 1.4, "color": "#ffd093"},
+    {"type": "AREA", "location": [1.7, -2.5, 2.8], "target": [0, 0, 1.4], "energy": 160, "size": 2.1, "color": "#ffe0be"}
+  ],
+  "shots": [{
+    "id": "M01",
+    "camera": {"location": [0, -1.35, 1.56], "target": [0, 0, 1.46], "focal_mm": 35},
+    "end_camera": {"location": [0, -4.5, 1.56], "target": [0, 0, 0.98]},
+    "flux": {
+      "seed": 2026121201,
+      "refs": [],
+      "subject": "Use image 1 for the exact silhouette, framing, perspective and light. Replace the mannequin with a stocky middle-aged Chinese weightlifter seen from behind, short salt-and-pepper hair, navy cotton tank top, brown weightlifting belt, charcoal shorts. Still photograph in an old indoor gym. Warm overhead light on the shoulders, dim wooden bleachers behind him. Natural fabric creases and soft shadows.",
+      "start": "Tight rear view of the head and shoulders. The lower edge cuts through the torso. Legs, floor and equipment are outside the frame.",
+      "end": "Wide rear view showing his full body and both shoes on the wooden platform, with a horizontal barbell resting on the floor in front of him, red weight plates on either side. Dark columns at the edges."
+    },
+    "h3": {
+      "frames": 124,
+      "pass1": [960, 544],
+      "pass2": [1440, 832],
+      "denoise": 0.30,
+      "seed1": 2026121202,
+      "seed2": 2026121203,
+      "prompt": "integrated_multimodal_description: [Shot 1] One continuous 35 mm dolly pull-out in an old gymnasium. Starting just behind the athlete's head and shoulders, the camera moves straight back at a steady pace. His silhouette gradually gets smaller until his shoes and the red plates on the wooden platform come into view. He remains still, facing away, arms at his sides. Warm overhead light traces his cropped hair and navy cotton tank top.\n\noverall_soundscape: Low room tone, quiet breathing, no speech.\n\nnon_diegetic_music: None."
+    }
+  }]
+}

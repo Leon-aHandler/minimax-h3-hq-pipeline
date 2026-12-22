@@ -5,6 +5,15 @@
   "rtx_vsr_root": "C:/AI/RTX-VSR",
   "extra_model_paths": "config/extra-model-paths.yaml",
   "drama_studio_root": "C:/AI/drama-studio",
+  "opencv_deps": "C:/AI/Continuity-QA/deps",
+  "gpu_idle": {
+    "require_shared_lease": true,
+    "max_used_mib": 3584,
+    "max_gpu_pct": 15,
+    "stable_seconds": 6,
+    "poll_seconds": 1800,
+    "queue_ports": [8188, 8189, 8190, 8192, 8194, 8195, 8196, 8197]
+  },
   "ffmpeg": "ffmpeg",
   "ffprobe": "ffprobe",
   "blender": "blender",

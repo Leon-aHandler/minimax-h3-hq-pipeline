@@ -1,0 +1,428 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": {
+      "title": "FL2VA Pruned INT8 ConvRot"
+    }
+  },
+  "20": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "strength_model": 1.0
+    },
+    "_meta": {
+      "title": "LightX2V 8-step LoRA x1.0"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    },
+    "_meta": {
+      "title": "Qwen3-VL 32B NVFP4"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+    },
+    "_meta": {
+      "title": "H3 video VAE"
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    },
+    "_meta": {
+      "title": "H3 stereo audio VAE"
+    }
+  },
+  "5": {
+    "class_type": "MiniMaxH3ImageToVideo",
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "width": 576,
+      "height": 1024,
+      "length": 124,
+      "prompt": "integrated_multimodal_description: [Shot 1] One continuous low angle shot of an adult silver-haired woman and her enormous white rescue mecha, in a Japanese semi-realistic 3D CG science fantasy film. The look of a pre-rendered Japanese RPG cinematic with lifelike materials and subtly idealized facial proportions. In a vertical chest-up framing the 27-year-old pilot stands close to camera on the right. A huge angular robot head leans down from the upper left almost touching her temple. A thin glowing orange slit beneath chipped white ceramic paint, dark metal joints and black cables fill the left side. Her shoulder leans against its worn flank, the two silhouettes overlap. The machine casts a broad, cool shadow across her bangs and upper face. Her chin is slightly lowered as she looks up through fine silver bangs. Refined cheek planes and softly translucent skin, natural eyelid thickness, the upper lid shades the gray-blue iris, one small reflection of sky in each eye. The lower lip catches a sliver of light. A fitted black ribbed pilot suit, ivory shoulder guard with a small red stripe and a dark metal drop earring. Hard afternoon sun from high behind her on the right catches only the outer locks of hair, her shoulder and the exposed bevels of the armor. The hair is dark silver inside, with a few fine bright flyaways. Deep blue-black recesses, sharp white glints on bare metal, broad matte reflections on the chipped paint, narrow wedge of blue sky behind them. A soft out-of-focus mechanical shoulder crosses the extreme lower left foreground. A 55 mm spherical lens at T2.8 holds precise focus on her eyes as the camera slides slowly sideways a few inches, with clear foreground parallax. A gust catches the long silver hair, lifting the outer locks in successive waves to the left. A few wisps sweep across her cheek and cast fine moving shadows. She raises her chin a little, blinks once and fixes a calm, determined gaze on the lens. Her lips stay relaxed and still. Behind her the massive helmet rises slowly a few centimeters with a deep servo sound. The orange slit glows brighter once. As the moving shadow opens, soft reflected sky light catches her eyes. Windblown hair keeps flowing through the end. Stable face and costume, controlled movement, clean unlettered screen.\n\noverall_soundscape: A dry breeze across an open ridge, subtle fabric rustle and a short deep servo sound ending with a muted metallic click. No speech, no voices.\n\nnon_diegetic_music: A brief instrumental rock phrase with low bass, electric guitar and a single drum accent as the machine settles. No vocals.",
+      "first_frame": [
+        "30",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Pass 1 FL2VA conditioning at 576x1024"
+    }
+  },
+  "6": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "20",
+        0
+      ],
+      "conditioning": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Shared positive conditioning / CFG1"
+    }
+  },
+  "8": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "res_multistep"
+    },
+    "_meta": {
+      "title": "RES multistep"
+    }
+  },
+  "7": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 20261212631
+    },
+    "_meta": {
+      "title": "First sampling seed"
+    }
+  },
+  "9": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "model": [
+        "20",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": 8,
+      "denoise": 1.0
+    },
+    "_meta": {
+      "title": "Pass 1 schedule"
+    }
+  },
+  "10": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "7",
+        0
+      ],
+      "guider": [
+        "6",
+        0
+      ],
+      "sampler": [
+        "8",
+        0
+      ],
+      "sigmas": [
+        "9",
+        0
+      ],
+      "latent_image": [
+        "5",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Pass 1: joint audio/video denoise"
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "10",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "pass1 video decode"
+    }
+  },
+  "12": {
+    "class_type": "VAEDecodeAudio",
+    "inputs": {
+      "samples": [
+        "10",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "pass1 stereo audio decode"
+    }
+  },
+  "13": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "11",
+        0
+      ],
+      "audio": [
+        "12",
+        0
+      ],
+      "fps": 24.0,
+      "bit_depth": 8,
+      "color_space": "sRGB",
+      "chroma_subsampling": "420",
+      "codec": "none"
+    },
+    "_meta": {
+      "title": "pass1 native AV at 24 fps"
+    }
+  },
+  "14": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "13",
+        0
+      ],
+      "filename_prefix": "pass1",
+      "format": "mp4",
+      "format.codec": "h264",
+      "format.codec.encoding": "re-encode",
+      "format.codec.encoding.crf": 15
+    },
+    "_meta": {
+      "title": "pass1 original MP4"
+    }
+  },
+  "21": {
+    "class_type": "LatentUpscaleModelLoader",
+    "inputs": {
+      "model_name": "minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors"
+    },
+    "_meta": {
+      "title": "H3 learned 3D conv fp16"
+    }
+  },
+  "22": {
+    "class_type": "MiniMaxH3LatentUpscaleWithModel",
+    "inputs": {
+      "model": [
+        "21",
+        0
+      ],
+      "samples": [
+        "10",
+        0
+      ],
+      "width": 864,
+      "height": 1536
+    },
+    "_meta": {
+      "title": "3D latent to 864x1536 / audio passed through"
+    }
+  },
+  "23": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 20261212632
+    },
+    "_meta": {
+      "title": "Independent second sampling seed"
+    }
+  },
+  "24": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "model": [
+        "20",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": 4,
+      "denoise": 0.3
+    },
+    "_meta": {
+      "title": "Pass 2 schedule: low noise"
+    }
+  },
+  "25": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "23",
+        0
+      ],
+      "guider": [
+        "32",
+        0
+      ],
+      "sampler": [
+        "8",
+        0
+      ],
+      "sigmas": [
+        "24",
+        0
+      ],
+      "latent_image": [
+        "22",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Pass 2: joint AV refinement"
+    }
+  },
+  "26": {
+    "class_type": "VAEDecodeTiled",
+    "inputs": {
+      "samples": [
+        "25",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "tile_size": 512,
+      "overlap": 64,
+      "temporal_size": 64,
+      "temporal_overlap": 8
+    },
+    "_meta": {
+      "title": "pass2 video decode"
+    }
+  },
+  "27": {
+    "class_type": "VAEDecodeAudio",
+    "inputs": {
+      "samples": [
+        "25",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "pass2 stereo audio decode"
+    }
+  },
+  "29": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "26",
+        0
+      ],
+      "audio": [
+        "27",
+        0
+      ],
+      "fps": 24.0,
+      "bit_depth": 8,
+      "color_space": "sRGB",
+      "chroma_subsampling": "420",
+      "codec": "none"
+    },
+    "_meta": {
+      "title": "pass2 native AV at 24 fps"
+    }
+  },
+  "28": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "29",
+        0
+      ],
+      "filename_prefix": "pass2",
+      "format": "mp4",
+      "format.codec": "h264",
+      "format.codec.encoding": "re-encode",
+      "format.codec.encoding.crf": 15
+    },
+    "_meta": {
+      "title": "pass2 original MP4"
+    }
+  },
+  "30": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "SilverWind-Keyframe.png"
+    },
+    "_meta": {
+      "title": "First frame (SilverWind-Keyframe.png)"
+    }
+  },
+  "31": {
+    "class_type": "MiniMaxH3ImageToVideo",
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "width": 864,
+      "height": 1536,
+      "length": 124,
+      "prompt": "integrated_multimodal_description: [Shot 1] One continuous low angle shot of an adult silver-haired woman and her enormous white rescue mecha, in a Japanese semi-realistic 3D CG science fantasy film. The look of a pre-rendered Japanese RPG cinematic with lifelike materials and subtly idealized facial proportions. In a vertical chest-up framing the 27-year-old pilot stands close to camera on the right. A huge angular robot head leans down from the upper left almost touching her temple. A thin glowing orange slit beneath chipped white ceramic paint, dark metal joints and black cables fill the left side. Her shoulder leans against its worn flank, the two silhouettes overlap. The machine casts a broad, cool shadow across her bangs and upper face. Her chin is slightly lowered as she looks up through fine silver bangs. Refined cheek planes and softly translucent skin, natural eyelid thickness, the upper lid shades the gray-blue iris, one small reflection of sky in each eye. The lower lip catches a sliver of light. A fitted black ribbed pilot suit, ivory shoulder guard with a small red stripe and a dark metal drop earring. Hard afternoon sun from high behind her on the right catches only the outer locks of hair, her shoulder and the exposed bevels of the armor. The hair is dark silver inside, with a few fine bright flyaways. Deep blue-black recesses, sharp white glints on bare metal, broad matte reflections on the chipped paint, narrow wedge of blue sky behind them. A soft out-of-focus mechanical shoulder crosses the extreme lower left foreground. A 55 mm spherical lens at T2.8 holds precise focus on her eyes as the camera slides slowly sideways a few inches, with clear foreground parallax. A gust catches the long silver hair, lifting the outer locks in successive waves to the left. A few wisps sweep across her cheek and cast fine moving shadows. She raises her chin a little, blinks once and fixes a calm, determined gaze on the lens. Her lips stay relaxed and still. Behind her the massive helmet rises slowly a few centimeters with a deep servo sound. The orange slit glows brighter once. As the moving shadow opens, soft reflected sky light catches her eyes. Windblown hair keeps flowing through the end. Stable face and costume, controlled movement, clean unlettered screen.\n\noverall_soundscape: A dry breeze across an open ridge, subtle fabric rustle and a short deep servo sound ending with a muted metallic click. No speech, no voices.\n\nnon_diegetic_music: A brief instrumental rock phrase with low bass, electric guitar and a single drum accent as the machine settles. No vocals.",
+      "first_frame": [
+        "30",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Pass 2 FL2VA conditioning at 864x1536"
+    }
+  },
+  "32": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "20",
+        0
+      ],
+      "conditioning": [
+        "31",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Pass 2 positive conditioning / CFG1"
+    }
+  }
+}

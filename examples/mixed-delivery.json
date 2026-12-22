@@ -1,0 +1,25 @@
+{
+  "aspect_ratio": "16:9",
+  "width": 1280,
+  "fps": 24,
+  "clips": [
+    {
+      "id": "H01", "engine": "h3", "scene_id": "car",
+      "src": "../samples/pass2-latent-refine-native-av.mp4",
+      "in_frame": 0, "out_frame": 124, "fit": "crop",
+      "subs": [[2.3, 5.0, "雨这么大，今晚就别走了，我送你回去。"]]
+    },
+    {
+      "id": "F02", "engine": "flow", "scene_id": "kitchen",
+      "src": "../../tokenless-flow/shoot/takes/S02.mp4",
+      "in": 0.25, "out": 5.75, "frames": 132,
+      "subs": [[1.18, 2.85, "七乘八……"], [3.36, 5.46, "我怎么又算不出来了？"]]
+    }
+  ],
+  "post": {
+    "optical_preset": "kodak2383_restrained",
+    "color_match": "auto",
+    "audio_profile": "cinema_streaming",
+    "subtitle_style": "commercial_sans"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "anchors": [
+    {"frame": 0, "mask": "T01_start_mask_grazer.png"},
+    {"frame": 55, "mask": "T01_mid_mask_grazer.png"},
+    {"frame": 123, "mask": "T01_end_mask_grazer.png"}
+  ]
+}

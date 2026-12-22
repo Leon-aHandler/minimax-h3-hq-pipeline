@@ -15,6 +15,9 @@ import sys
 import bpy
 from mathutils import Euler, Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from blender_previs import guide_indices, read_scene, selected_shots, shot_keyframes
+
 
 def parse_args() -> argparse.Namespace:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -225,8 +228,60 @@ def build_set_piece(item: dict, idx: int):
     return add_box(name, loc, item.get("size", [1, 1, 1]), mat, rot_deg=rot)
 
 
+def build_tidewalker(actor: dict) -> dict:
+    """Six-footed coastal animal. +Y faces forward, foot soles touch local z=0."""
+    aid = actor["id"]
+    root = bpy.data.objects.new(f"Actor_{aid}", None)
+    bpy.context.collection.objects.link(root)
+    height = float(actor.get("height_m", 1.72))
+    root.scale = (height,) * 3
+    shell = make_material(f"{aid}_shell", actor.get("coat_color", "#698083"), roughness=0.39)
+    dark = make_material(f"{aid}_dark", actor.get("skin_color", "#24373b"), roughness=0.3)
+    ivory = make_material(f"{aid}_ivory", actor.get("accent_color", "#c3c6ab"), roughness=0.6)
+    eye = make_material(f"{aid}_light", "#63d5de", emission=1.2)
+    pose = actor.get("pose", "planted")
+    if pose not in {"planted", "stride", "tucked", "landing"}:
+        raise ValueError(f"Unknown tidewalker pose: {pose}")
+    compression = 0.14 if pose == "landing" else 0
+    back = 0.59 - compression
+    add_sphere(f"{aid}_body", (0, 0, back), (0.41, 0.67, 0.25), dark, root)
+    for i in range(-2, 3):
+        factor = 1 - 0.07 * i * i
+        plate = add_sphere(f"{aid}_plate_{i}", (0, i * 0.23, back + 0.17 * factor),
+                           (0.49 * factor, 0.24, 0.24 * factor), shell if i else ivory, root)
+        plate.rotation_euler.x = math.radians(-i * 12)
+    # Taper the tail and use the same movable head convention as the human proxy.
+    for i in range(3):
+        add_sphere(f"{aid}_tail_{i}", (0, -0.65 - i * 0.20, back - i * 0.055),
+                   (0.20 - i * 0.065, 0.24, 0.14 - i * 0.04), shell, root)
+    pivot = bpy.data.objects.new(f"{aid}_head_pivot", None)
+    bpy.context.collection.objects.link(pivot)
+    pivot.parent = root
+    pivot.location = (0, 0.56, back + 0.05)
+    add_sphere(f"{aid}_snout", (0, 0.16, 0), (0.29, 0.32, 0.18), dark, pivot)
+    add_sphere(f"{aid}_brow", (0, 0.18, 0.12), (0.33, 0.29, 0.095), ivory, pivot)
+    for side in (-1, 1):
+        add_sphere(f"{aid}_eye_{side}", (side * 0.22, 0.367, 0.04), (0.065, 0.035, 0.035), eye, pivot)
+        for row in range(-1, 2):
+            # A folded leg lifts off the ground. The other tripod supports the body.
+            lifting = pose == "tucked" or (pose == "stride" and side == (1 if row == 0 else -1))
+            lift = 0.26 if lifting else 0
+            hip = Vector((side * 0.32, row * 0.36, back))
+            knee = Vector((side * (0.57 if lifting else 0.72), row * 0.49, back - 0.035))
+            foot = Vector((side * (0.53 if lifting else 0.82), row * 0.64 + lift * 0.4, 0.055 + lift))
+            tag = f"{aid}_{side}_{row}"
+            add_limb(tag + "_upper", hip, knee, 0.077, dark, root)
+            add_sphere(tag + "_joint", knee, 0.104, shell, root)
+            add_limb(tag + "_shin", knee, foot, 0.054, shell, root)
+            add_sphere(tag + "_foot", foot, (0.085, 0.125, 0.055), dark, root)
+    return {"id": aid, "root": root, "head_pivot": pivot,
+            "eye_height_z": (back + 0.09) * height, "spec": actor}
+
+
 def build_actor(actor: dict) -> dict:
     """Create a color-coded, realistically proportioned articulated humanoid mannequin."""
+    if actor.get("kind") == "tidewalker":
+        return build_tidewalker(actor)
     aid = actor["id"]
     h = float(actor.get("height_m", 1.72))
     s = h / 1.72  # proportional scale relative to 1.72m adult
@@ -355,16 +410,12 @@ def apply_actor_state(actor_obj: dict, state: dict, all_positions: dict[str, Vec
         yaw = math.atan2(-dv.x, dv.y)
     elif "yaw_deg" in state:
         yaw = math.radians(float(state["yaw_deg"]))
-    elif "face_at" in actor_obj["spec"]:
-        tgt = Vector(actor_obj["spec"]["face_at"])
-        dv = tgt - loc
-        yaw = math.atan2(-dv.x, dv.y)
     else:
-        yaw = math.radians(float(actor_obj["spec"].get("yaw_deg", 0.0)))
+        yaw = 0.0
     root.rotation_euler = Euler((0.0, 0.0, yaw), "XYZ")
 
     # Independent head gaze toward look_at point or another actor ID
-    look = state.get("look_at", actor_obj["spec"].get("look_at"))
+    look = state.get("look_at")
     head_pivot.rotation_euler = Euler((0.0, 0.0, 0.0), "XYZ")
     if look is not None:
         if isinstance(look, str) and look in all_positions:
@@ -394,6 +445,8 @@ def add_lights(lights_spec: list[dict]):
         elif ltype == "SPOT":
             ldata.spot_size = math.radians(float(ls.get("spot_deg", 55.0)))
             ldata.spot_blend = 0.35
+        elif ltype == "SUN":
+            ldata.angle = math.radians(float(ls.get("angle_deg", 0.53)))
         lobj = bpy.data.objects.new(ldata.name, ldata)
         bpy.context.collection.objects.link(lobj)
         loc = Vector(ls.get("location", [2, -2, 3]))
@@ -420,6 +473,8 @@ def configure_render(scene, engine: str, samples: int, width: int, height: int, 
         scene.cycles.samples = samples
         scene.cycles.use_adaptive_sampling = True
         scene.cycles.use_denoising = True
+        if engine == "cycles_cpu" and hasattr(scene.cycles, "denoising_use_gpu"):
+            scene.cycles.denoising_use_gpu = False
         scene.cycles.max_bounces = 4
         scene.cycles.diffuse_bounces = 2
         scene.cycles.glossy_bounces = 2
@@ -438,8 +493,9 @@ def configure_render(scene, engine: str, samples: int, width: int, height: int, 
     world.mist_settings.falloff = "LINEAR"
 
 
-def setup_depth_compositor(scene, depth_dir: Path):
+def setup_depth_compositor(scene, depth_dir: Path, mask_indices: dict):
     scene.use_nodes = True
+    scene.view_layers[0].use_pass_object_index = bool(mask_indices)
     nt = scene.node_tree
     nt.nodes.clear()
     rl = nt.nodes.new("CompositorNodeRLayers")
@@ -457,7 +513,21 @@ def setup_depth_compositor(scene, depth_dir: Path):
     fout.format.color_mode = "BW"
     fout.file_slots[0].path = "depth_"
     nt.links.new(inv.outputs["Color"], fout.inputs[0])
-    return fout
+    outputs = {"depth": fout}
+    for aid, index in mask_indices.items():
+        mask = nt.nodes.new("CompositorNodeIDMask")
+        mask.index = index
+        mask.use_antialiasing = True
+        nt.links.new(rl.outputs["IndexOB"], mask.inputs[0])
+        target = nt.nodes.new("CompositorNodeOutputFile")
+        target.base_path = str(depth_dir)
+        target.format.file_format = "PNG"
+        target.format.color_mode = "BW"
+        target.format.color_management = "OVERRIDE"
+        target.format.view_settings.view_transform = "Raw"
+        nt.links.new(mask.outputs[0], target.inputs[0])
+        outputs[f"mask_{aid}"] = target
+    return outputs
 
 
 def aim_camera(cam_obj, cam_spec: dict):
@@ -492,7 +562,8 @@ def aim_camera(cam_obj, cam_spec: dict):
 
 def main():
     args = parse_args()
-    spec = json.loads(args.spec.read_text(encoding="utf-8-sig"))
+    spec, _, _ = read_scene(args.spec)
+    shots = selected_shots(spec, args.only)
     out_dir = args.out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     depth_tmp = out_dir / "_depth_tmp"
@@ -504,12 +575,15 @@ def main():
         scene, args.engine, args.samples, args.width, args.height,
         world_color=spec.get("world_color", "#141d29"),
     )
-    depth_out_node = setup_depth_compositor(scene, depth_tmp)
+    mask_indices = {aid: i for i, aid in enumerate(spec.get("mask_actors", []), 1)}
+    aux_outputs = setup_depth_compositor(scene, depth_tmp, mask_indices)
 
     for idx, sp in enumerate(spec.get("set_pieces", [])):
         build_set_piece(sp, idx)
 
-    actor_objs = {a["id"]: build_actor(a) for a in spec.get("actors", [])}
+    actors_by_id = {a["id"]: a for a in spec.get("actors", [])}
+    # Build each pose only once. All poses for one actor share its object index.
+    poses = {}
     add_lights(spec.get("lights", [
         {"name": "KeyStorm", "type": "AREA", "location": [-2.2, -1.5, 2.8], "target": [0, 0, 1.3], "energy": 320, "size": 2.4, "color": "#a8ccff"},
         {"name": "WarmRim", "type": "AREA", "location": [2.2, 1.8, 2.2], "target": [0, 0, 1.3], "energy": 220, "size": 1.4, "color": "#ffbf73"},
@@ -520,23 +594,29 @@ def main():
     bpy.context.collection.objects.link(cam_obj)
     scene.camera = cam_obj
 
-    only_set = set(args.only) if args.only else None
     rendered = []
 
-    for shot in spec.get("shots", []):
+    for shot in shots:
         sid = shot["id"]
-        if only_set and sid not in only_set:
-            continue
-
-        # Support both start frame and optional end frame (for FL2VA first+last frame camera/blocking control!)
-        keyframes_to_render = [("start", shot["camera"], shot.get("actors", {}))]
-        if shot.get("end_camera") or shot.get("end_actors"):
-            end_cam = {**shot["camera"], **(shot.get("end_camera") or {})}
-            end_act = {**shot.get("actors", {}), **(shot.get("end_actors") or {})}
-            keyframes_to_render.append(("end", end_cam, end_act))
-
-        shot_out = {"id": sid, "focal_mm": shot["camera"].get("focal_mm", 35.0), "files": {}}
-        for tag, cam_spec, act_overrides in keyframes_to_render:
+        keys = shot_keyframes(shot, actors_by_id)
+        shot_out = {"id": sid, "focal_mm": shot["camera"].get("focal_mm", 35.0), "files": {},
+                    "guide_indices": guide_indices(shot, [tag for tag, _, _ in keys]), "states": {}}
+        for tag, cam_spec, act_overrides in keys:
+            actor_objs = {}
+            for aid, state in act_overrides.items():
+                key = (aid, state.get("pose"), state.get("height_m"), state.get("kind"))
+                if key not in poses:
+                    model = build_actor(state)
+                    for part in model["root"].children_recursive:
+                        if part.type == "MESH":
+                            part.pass_index = mask_indices.get(aid, 0)
+                    poses[key] = model
+                actor_objs[aid] = poses[key]
+            for model in poses.values():
+                hidden = model is not actor_objs[model["id"]]
+                for part in [model["root"], *model["root"].children_recursive]:
+                    part.hide_render = hidden
+                    part.hide_viewport = hidden
             # Precompute world eye positions for look_at references
             eye_map = {}
             for aid, aobj in actor_objs.items():
@@ -547,22 +627,24 @@ def main():
                 apply_actor_state(aobj, act_overrides.get(aid, {}), eye_map)
 
             dist = aim_camera(cam_obj, cam_spec)
-            scene.world.mist_settings.start = max(0.25, float(cam_spec.get("depth_near", dist * 0.22)))
-            scene.world.mist_settings.depth = max(2.0, float(cam_spec.get("depth_span", dist * 2.4)))
+            scene.world.mist_settings.start = max(0.25, float(cam_spec.get("depth_near", spec.get("depth_near", dist * 0.22))))
+            scene.world.mist_settings.depth = max(2.0, float(cam_spec.get("depth_span", spec.get("depth_span", dist * 2.4))))
+            shot_out["states"][tag] = {"camera": cam_spec, "actors": act_overrides,
+                                       "depth_near": scene.world.mist_settings.start,
+                                       "depth_span": scene.world.mist_settings.depth}
 
             wb_path = out_dir / f"{sid}_{tag}_whitebox.png"
-            depth_final = out_dir / f"{sid}_{tag}_depth.png"
             scene.frame_set(1)
             scene.render.filepath = str(wb_path)
-            depth_out_node.file_slots[0].path = f"{sid}_{tag}_depth_"
+            for channel, node in aux_outputs.items():
+                node.file_slots[0].path = f"{sid}_{tag}_{channel}_"
             bpy.ops.render.render(write_still=True)
 
-            # Move Blender's frame-suffixed depth file to canonical name
-            cand_depth = depth_tmp / f"{sid}_{tag}_depth_0001.png"
-            if cand_depth.is_file():
-                cand_depth.replace(depth_final)
+            for channel in aux_outputs:
+                target = out_dir / f"{sid}_{tag}_{channel}.png"
+                (depth_tmp / f"{sid}_{tag}_{channel}_0001.png").replace(target)
+                shot_out["files"][f"{tag}_{channel}"] = str(target)
             shot_out["files"][f"{tag}_whitebox"] = str(wb_path)
-            shot_out["files"][f"{tag}_depth"] = str(depth_final)
             print(f"[BLENDER_OK] {sid}:{tag} -> {wb_path.name} (focal={cam_spec.get('focal_mm')}mm, dist={dist:.2f}m)", flush=True)
 
         rendered.append(shot_out)
@@ -582,6 +664,9 @@ def main():
         "engine": args.engine,
         "samples": args.samples,
         "resolution": [args.width, args.height],
+        "mask_indices": mask_indices,
+        "lights": spec.get("lights", []),
+        "units": "m",
         "blend_file": str(blend_path) if args.save_blend else None,
         "shots": rendered,
     }

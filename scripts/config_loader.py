@@ -98,7 +98,9 @@ class _StandaloneGpuLease:
     def release(self) -> bool:
         if self.lease is None:
             return False
-        self.lock_path.unlink(missing_ok=True)
+        if _fallback_status(self.lock_path)["lease"] != self.lease:
+            return False
+        self.lock_path.unlink()
         self.lease = None
         return True
 
@@ -114,17 +116,19 @@ def _fallback_status(lock_path: Path) -> dict[str, Any]:
 
 
 def load_gpu_lease_tools(cfg: dict[str, Any]):
-    """Use drama_studio.gpu_lease when available on disk, otherwise standalone fallback."""
-    drama_studio_root = Path(cfg.get("drama_studio_root", ""))
-    if drama_studio_root.is_dir():
+    """Prefer a shared lease, with standalone mode for hosts without a configured coordinator."""
+    drama_studio_root = Path(cfg.get("drama_studio_root") or "")
+    if cfg.get("drama_studio_root") and drama_studio_root.is_dir():
         root_str = str(drama_studio_root)
         if root_str not in sys.path:
             sys.path.insert(0, root_str)
         try:
             from drama_studio.gpu_lease import GpuLease, check_comfy_queue, probe_port, status
             return GpuLease, check_comfy_queue, probe_port, status
-        except ImportError:
-            pass
+        except ImportError as exc:
+            raise RuntimeError("Configured shared GPU lease is unavailable") from exc
+    if cfg.get("drama_studio_root") and cfg.get("gpu_idle", {}).get("require_shared_lease"):
+        raise RuntimeError("Shared lease path missing. Check drama_studio_root or explicitly use standalone mode.")
 
     lock_path = resolve_repo_path(cfg.get("runtime_dir", "runtime")) / "gpu.lock"
 

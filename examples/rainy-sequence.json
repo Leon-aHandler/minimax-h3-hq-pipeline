@@ -1,0 +1,12 @@
+{
+  "shots": [
+    {
+      "id": "R01",
+      "scene": "rain-car",
+      "file": "../samples/pass2-latent-refine-native-av.mp4",
+      "in": 0,
+      "out": 124,
+      "subject_roi": [0.25, 0.08, 0.65, 0.82]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+integrated_multimodal_description: [Shot 1] A low, continuous wildlife shot on a tidal flat. The six-legged grazer in <Picture 1> turns its head until its ivory crest faces the viewer as in <Picture 2>. Its four smaller green-grey shell plates glisten. A low sun behind the creature lights its right edge. Water drips from its chin. A surveyor off camera whispers <d>[Chinese] 它回来了。</d>
+
+overall_soundscape: Shallow water, gulls in the distance, a single quiet voice.
+
+non_diegetic_music: None.

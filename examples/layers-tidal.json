@@ -1,0 +1,27 @@
+{
+  "layers": [
+    {
+      "type": "mist",
+      "mask": "grazer-masks/%06d.png",
+      "mask_offset": 45,
+      "start_frame": 45,
+      "end_frame": 112,
+      "color": "#fbdeb9",
+      "feather_px": 38,
+      "opacity": 0,
+      "keyframes": [
+        {"frame": 68, "opacity": 0.085, "offset": [-4, 3]},
+        {"frame": 94, "opacity": 0.04, "offset": [-12, 0]},
+        {"frame": 111, "opacity": 0, "offset": [-18, -3]}
+      ]
+    },
+    {
+      "type": "holdout",
+      "mask": "grazer-masks/%06d.png",
+      "start_frame": 45,
+      "end_frame": 112,
+      "mask_offset": 45,
+      "feather_px": 1.5
+    }
+  ]
+}

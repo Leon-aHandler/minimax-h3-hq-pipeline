@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "source_scope": "B 站公开标题、作者简介或分集目录提供练习方向。导演指令、复听问题及预设为本地制作笔记。",
+  "sources": {
+    "P1": {
+      "title": "【表演科普】除了斯坦尼，还有哪些表演体系？带你入门“迈斯纳表演法”",
+      "author": "裕文在剧场",
+      "url": "https://www.bilibili.com/video/BV1a862BSEVW/"
+    },
+    "P2": {
+      "title": "从表演开始——杨佳教你演戏 - 上海戏剧学院（精品课）",
+      "author": "造物者花",
+      "url": "https://www.bilibili.com/video/BV19u411y7P7/"
+    },
+    "P3": {
+      "title": "专业演员才知道的眼神训练～如何养成星星眼【刘天池】",
+      "author": "刘天池",
+      "url": "https://www.bilibili.com/video/BV1294y197J4/"
+    },
+    "P4": {
+      "title": "听宗主详解表演核心：何为“真听、真看、真感觉”",
+      "author": "宗主钱雁秋",
+      "url": "https://www.bilibili.com/video/BV1QCpXzVE3E/"
+    },
+    "T1": {
+      "title": "【上海戏剧学院】《上戏台词课》精品课",
+      "author": "长安书院_",
+      "url": "https://www.bilibili.com/video/BV1y7LXz1Ew7/"
+    },
+    "T2": {
+      "title": "聊聊台词的逻辑重音",
+      "author": "我是樱宝宝",
+      "url": "https://www.bilibili.com/video/BV1jGTRzEE8p/"
+    },
+    "T3": {
+      "title": "【播音主持语言表达8大技巧—— 对象感】",
+      "author": "立言艺术",
+      "url": "https://www.bilibili.com/video/BV1ay4y1C75N/"
+    },
+    "V1": {
+      "title": "【边江工作室】2025寒假配音班课堂实录来袭！",
+      "author": "边江工作室",
+      "url": "https://www.bilibili.com/video/BV1V8XNYVE2Y/"
+    },
+    "V2": {
+      "title": "一周搞懂配音基本功-DAY2.气息训练【配音演员张震】",
+      "author": "张震来也",
+      "url": "https://www.bilibili.com/video/BV1M5NFzrEcG/"
+    },
+    "V3": {
+      "title": "玩声音配音训练营三期班纪录片（2）配音演员的表演课-解放天性篇",
+      "author": "哆啦声工坊",
+      "url": "https://www.bilibili.com/video/BV1a2HLeVETy/"
+    },
+    "V4": {
+      "title": "【声优学院】零基础也能学会的配音技巧——如何让声音“有味道”",
+      "author": "麦萌对手戏",
+      "url": "https://www.bilibili.com/video/BV1Ax411Z7hb/"
+    },
+    "V5": {
+      "title": "“杨戬”配音演员王凯：好的配音演员首先得会演！",
+      "author": "电影频道融媒体中心",
+      "url": "https://www.bilibili.com/video/BV19a41197Qv/"
+    }
+  },
+  "rules": {
+    "objective": {
+      "sources": [
+        "P1",
+        "P2",
+        "T3"
+      ],
+      "guide": "先确定对谁说，想让对方做什么。",
+      "direction": "Address the listener, not an audience.",
+      "review": "闭眼听，能听出说给谁、想让对方做什么吗？"
+    },
+    "action": {
+      "sources": [
+        "P3",
+        "V1"
+      ],
+      "guide": "留一件正在做的事，让对方的反应改变它。",
+      "direction": "Let the ongoing action shape the delivery.",
+      "review": "静音看，手和眼睛的变化有没有起因？"
+    },
+    "stress": {
+      "sources": [
+        "T1",
+        "T2"
+      ],
+      "guide": "选一个信息重点，其他音节轻带，保留字调。",
+      "direction": "Stress one idea lightly. Keep unstressed syllables conversational.",
+      "review": "把重音换一个位置，意思会变吗？句尾是否机械上扬？"
+    },
+    "breath": {
+      "sources": [
+        "T1",
+        "V2"
+      ],
+      "guide": "随动作和意图换气。不要按标点逐段重启。",
+      "direction": "Breathe with the action, not at every comma.",
+      "review": "起音、换气、尾字是否完整？停顿中能听见思考吗？"
+    },
+    "subtext": {
+      "sources": [
+        "P2",
+        "V3"
+      ],
+      "guide": "让情绪变化发生在听见或看见新信息之后。",
+      "direction": "Let new information change the delivery.",
+      "review": "能指出人物改变主意的那个瞬间吗？"
+    },
+    "response": {
+      "sources": [
+        "P1",
+        "P4",
+        "V1"
+      ],
+      "guide": "按角色交接声音。让听者用呼吸与目光接话。",
+      "direction": "Only one voice at a time, in written order. Listeners react silently with lips still.",
+      "review": "逐句对人和口型。接得急或慢，是否由上一句触发？"
+    },
+    "voice": {
+      "sources": [
+        "V2",
+        "V4",
+        "V5"
+      ],
+      "guide": "同一角色固定声区、说话习惯和距离感。",
+      "direction": "Keep each voice and speaking distance consistent.",
+      "review": "连听同一角色的相邻镜头，声线、距离和底噪有跳变吗？"
+    },
+    "review": {
+      "sources": [
+        "P2",
+        "T1",
+        "V1",
+        "V5"
+      ],
+      "guide": "分开检查听感、表情和完整混音，每轮只改一个变量。",
+      "review": "对白盲听、静音看反应、完整混音各过一遍。写下时间码和证据再选条。"
+    }
+  },
+  "profiles": {
+    "natural": {
+      "label": "日常交谈",
+      "direction": "Keep a relaxed uneven rhythm. Let the final syllable settle.",
+      "check": "听轻重和收尾，是否在等对方的反应？"
+    },
+    "pressure": {
+      "label": "克制的压力",
+      "direction": "Enter promptly on the cue. Hold back the next thought, then soften without raising volume.",
+      "check": "起句紧和后半句松之间有没有清楚的转折？"
+    },
+    "wry": {
+      "label": "用调侃掩饰不安",
+      "direction": "Start with a trace of a smile. Let it fade as the stakes register, without forcing a laugh.",
+      "check": "笑意何时消退？转为认真前，听者给了什么信号？"
+    }
+  }
+}

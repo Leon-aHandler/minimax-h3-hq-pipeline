@@ -1,0 +1,6 @@
+@performance {"profile":"natural","relationship":"Two colleagues at the end of a shift","action":"The clerk sorts key tags","turns":[{"speaker":"visitor on the left","aim":"ask for another chance","stress":"今天","voice":"quiet, tentative"},{"speaker":"clerk on the right","cue":"hearing the request, pause over a tag","aim":"offer a second chance","stress":"再","voice":"gently reassuring"}]}
+integrated_multimodal_description: [Shot 1] A locked 50mm medium two-shot at a key counter. Soft window light grazes worn brass keys and a faded linen sleeve. (S1) The visitor on the left asks <d>[Chinese] 今天不行吗？</d> (S2) The clerk on the right answers <d>[Chinese] 明天再来。</d> Hold the silent reaction.
+
+overall_soundscape: Quiet room tone, keys tapping softly, voices clear in the foreground.
+
+non_diegetic_music: None.

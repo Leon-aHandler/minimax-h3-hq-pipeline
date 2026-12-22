@@ -1,0 +1,59 @@
+{
+  "name": "对白练习",
+  "model": "Omni 1.2 Flash",
+  "aspect_ratio": "16:9",
+  "width": 1280,
+  "height": 720,
+  "fps": 24,
+  "total_frames": 144,
+  "style": "Live action. No background music or score. No on-screen text, subtitles or watermarks.",
+  "performance": "natural",
+  "shots": [
+    {
+      "id": "desk",
+      "title": "交接",
+      "seconds": 6,
+      "has_dialogue": true,
+      "prompt": "A locked 50mm medium two-shot at a key counter. Soft window light grazes worn brass keys and a faded linen sleeve. The visitor on the left asks in Mandarin “今天不行吗？” The clerk on the right answers in Mandarin “明天再来。” Quiet room tone, keys tapping softly, voices clear in the foreground.",
+      "performance": {
+        "profile": "natural",
+        "relationship": "Two colleagues at the end of a shift",
+        "action": "The clerk sorts key tags",
+        "turns": [
+          {
+            "speaker": "visitor on the left",
+            "aim": "ask for another chance",
+            "stress": "今天",
+            "voice": "quiet, tentative"
+          },
+          {
+            "speaker": "clerk on the right",
+            "cue": "hearing the request, pause over a tag",
+            "aim": "offer a second chance",
+            "stress": "再",
+            "voice": "gently reassuring"
+          }
+        ]
+      },
+      "edits": [
+        {
+          "in": 0,
+          "out": 6,
+          "frames": 144,
+          "subs": [
+            [
+              0.7,
+              2.35,
+              "今天不行吗？"
+            ],
+            [
+              3,
+              4.85,
+              "明天再来。"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

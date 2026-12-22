@@ -21,8 +21,9 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from config_loader import load_config, load_gpu_lease_tools, resolve_repo_path
-from qa_media import EXPORT, FFPROBE, clip_evidence, ff, file_hash, run, source_video, write_json
-from run_two_pass import gpu_samples
+from gpu_guard import AlreadyComplete, OutputReceipt, acquire_when_idle
+from qa_media import EXPORT, FFPROBE, FPS, FRAMES, clip_evidence, ff, file_hash, run, source_video, write_json
+from run_two_pass import gpu_samples, verify_service
 
 OPENER = build_opener(ProxyHandler({}))
 
@@ -113,7 +114,9 @@ def render(base_url: str, attempt: Path, process: subprocess.Popen, graph: dict)
         if process.poll() is not None:
             raise RuntimeError(f"RTX VSR server exited with {process.returncode}. See {attempt / 'comfy.log'}")
         try:
-            write_json(attempt / "system-stats.json", api(base_url, "/system_stats"))
+            stats = api(base_url, "/system_stats")
+            verify_service(stats, attempt / "raw")
+            write_json(attempt / "system-stats.json", stats)
             break
         except (URLError, TimeoutError):
             time.sleep(1)
@@ -124,6 +127,10 @@ def render(base_url: str, attempt: Path, process: subprocess.Popen, graph: dict)
     write_json(attempt / "node-schemas.json", {kind: api(base_url, f"/object_info/{kind}")[kind] for kind in kinds})
     prompt_id = str(uuid4())
     request = {"prompt": graph, "prompt_id": prompt_id, "client_id": prompt_id}
+    # Schema requests may take time. Reconfirm the isolated server before POST.
+    if process.poll() is not None:
+        raise RuntimeError("RTX VSR server exited before submission")
+    verify_service(api(base_url, "/system_stats"), attempt / "raw")
     write_json(attempt / "submission.json", request)
     submitted = time.perf_counter()
     try:
@@ -164,9 +171,17 @@ def aac_packets(path: Path) -> list[dict]:
     return json.loads(result.stdout)["packets"]
 
 
+def source_evidence(path: Path, frames: int) -> dict:
+    evidence = clip_evidence(path, tracks=1, expected_frames=frames, expected_fps=FPS)
+    audio = next(s for s in evidence["ffprobe"]["streams"] if s["codec_type"] == "audio")
+    if audio["codec_name"] != "aac":
+        raise ValueError("RTX VSR requires a stereo AAC source track")
+    return evidence
+
+
 def verify(source: Path, before: dict, candidate: Path, stage: Path, output: Path, scale: float, quality: str) -> dict:
     ff("-i", candidate, "-i", source, "-map", "0:v:0", "-map", "1:a:0", "-c", "copy", "-movflags", "+faststart", stage)
-    after = clip_evidence(stage, tracks=1)
+    after = clip_evidence(stage, tracks=1, expected_frames=before["frames"], expected_fps=FPS)
     first, second = [source_video(evidence["ffprobe"]) for evidence in (before, after)]
     width, height = (max(8, round(int(first[axis] * scale) / 8) * 8) for axis in ("width", "height"))
     if (second["width"], second["height"], second["codec_name"], second["pix_fmt"]) != (width, height, "h264", "yuv420p"):
@@ -222,7 +237,7 @@ def publish(attempt: Path, source: Path, staged_source: Path, before: dict, cand
     write_json(attempt / "verification.json", result)
     output.parent.mkdir(parents=True, exist_ok=True)
     os.link(stage, output)
-    print(json.dumps({"output": str(output), "evidence": str(attempt / "verification.json"), **measurements}, ensure_ascii=False), flush=True)
+    return {"output": str(output), "evidence": str(attempt / "verification.json"), **measurements}
 
 
 def main():
@@ -230,32 +245,44 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=EXPORT / "pass2-latent-refine-native-av.mp4")
     parser.add_argument("--output", type=Path, default=EXPORT / "pass2-rtx-vsr-ultra.mp4")
+    parser.add_argument("--frames", type=int, default=FRAMES,
+                        help=f"Expected input and output frame count at {FPS} fps (default {FRAMES})")
     parser.add_argument("--scale", type=float, default=1.25)
     parser.add_argument("--quality", default="ULTRA")
     parser.add_argument("--port", type=int, default=int(cfg["ports"]["rtx_vsr"]))
     args = parser.parse_args()
+    if args.frames < 1:
+        parser.error("--frames must be positive")
 
-    if args.output.exists():
-        raise FileExistsError(args.output)
     source = args.source.resolve(strict=True)
     if not source.is_file() or source.suffix.lower() != ".mp4":
         parser.error("The RTX VSR input must be an existing MP4")
 
     runtime_dir = resolve_repo_path(cfg["runtime_dir"])
+    source_hash = file_hash(source)
+    args.output = args.output.absolute()
+
+    # Preserve old 124-frame receipts. A different timing contract must never skip its own QA.
+    identity = source_hash if args.frames == FRAMES else f"{source_hash}:frames={args.frames}"
+    receipt = OutputReceipt(runtime_dir, [args.output], make_graph(identity, args.scale, args.quality))
+    if receipt.complete():
+        print(json.dumps({**receipt.result, "skipped": True}, ensure_ascii=False))
+        return
     attempt = runtime_dir / ("rtx-vsr-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
     for directory in ("input", "raw", "user", "temp"):
         (attempt / directory).mkdir(parents=True, exist_ok=True)
     staged_source = attempt / "input" / "input.mp4"
     shutil.copyfile(source, staged_source)
-    if file_hash(source) != file_hash(staged_source):
+    if source_hash != file_hash(staged_source):
         raise RuntimeError("Source changed during staging")
-    before = clip_evidence(staged_source, tracks=1)
+    before = source_evidence(staged_source, args.frames)
 
     graph = make_graph(staged_source.name, scale=args.scale, quality=args.quality)
     write_json(attempt / "workflow-api.json", graph)
-    write_json(attempt / "source.json", {"path": str(source), "sha256": before["sha256"]})
+    write_json(attempt / "source.json", {"path": str(source), "sha256": before["sha256"],
+                                         "frames": before["frames"], "fps": before["fps"]})
 
-    GpuLease, check_comfy_queue, probe_port, status = load_gpu_lease_tools(cfg)
+    GpuLease, _, probe_port, status = load_gpu_lease_tools(cfg)
     lease = GpuLease("h3_quality", port=args.port, purpose="minimax-h3-hq-pipeline-rtx-vsr")
     marker = {"node": "startup"}
     stopping = Event()
@@ -265,39 +292,47 @@ def main():
     creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
     try:
-        for port in (8192, 8194, 8195, 8196, args.port):
-            if probe_port(port):
-                queue = check_comfy_queue(f"http://127.0.0.1:{port}")
-                if port == args.port or queue["busy"]:
-                    raise RuntimeError(f"ComfyUI port {port} is unavailable for isolated RTX VSR")
-        write_json(attempt / "gpu-lease.json", lease.acquire())
-        monitor.start()
-        with (attempt / "comfy.log").open("wb") as logs:
-            process = subprocess.Popen(
-                [sys.executable, "-B", "-u", str(SCRIPT_DIR / "launch_rtx_vsr.py"), str(attempt), str(args.port)],
-                stdin=subprocess.DEVNULL, stdout=logs, stderr=subprocess.STDOUT, creationflags=creationflags,
-            )
-            write_json(attempt / "service.json", {"pid": process.pid, "port": args.port})
-            marker["node"] = "VSR render"
-            candidate, measurements = render(base_url, attempt, process, graph)
+        record = acquire_when_idle(lease, cfg, args.port, complete=receipt.complete)
+    except AlreadyComplete:
+        print(json.dumps({**receipt.result, "skipped": True}, ensure_ascii=False))
+        return
+    try:
+        try:
+            write_json(attempt / "gpu-lease.json", record)
+            monitor.start()
+            with (attempt / "comfy.log").open("wb") as logs:
+                process = subprocess.Popen(
+                    [sys.executable, "-B", "-u", str(SCRIPT_DIR / "launch_rtx_vsr.py"), str(attempt), str(args.port)],
+                    stdin=subprocess.DEVNULL, stdout=logs, stderr=subprocess.STDOUT, creationflags=creationflags,
+                )
+                write_json(attempt / "service.json", {"pid": process.pid, "port": args.port})
+                marker["node"] = "VSR render"
+                candidate, measurements = render(base_url, attempt, process, graph)
+        finally:
+            marker["node"] = "shutdown"
+            stopping.set()
+            if process is not None and process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=10)
+            if monitor.ident is not None:
+                monitor.join(timeout=8)
+            if process is not None:
+                until = time.monotonic() + 5
+                while probe_port(args.port) and time.monotonic() < until:
+                    time.sleep(0.15)
+        if probe_port(args.port):
+            raise RuntimeError("RTX VSR server is still listening")
+        # Keep the lease until the verified file and receipt are both visible.
+        result = publish(attempt, source, staged_source, before, candidate, measurements, args.output, args.scale, args.quality)
+        receipt.save(result)
     finally:
-        marker["node"] = "shutdown"
-        if process is not None and process.poll() is None:
-            process.terminate()
-            try:
-                process.wait(timeout=15)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait(timeout=10)
-        if process is not None:
-            until = time.monotonic() + 5
-            while probe_port(args.port) and time.monotonic() < until:
-                time.sleep(0.15)
         still_listening = probe_port(args.port)
-        released = lease.release() if getattr(lease, "lease", None) is not None and not still_listening else False
-        stopping.set()
-        if monitor.ident is not None:
-            monitor.join(timeout=8)
+        stopped = process is None or process.poll() is not None
+        released = stopped and not still_listening and lease.release()
         write_json(
             attempt / "shutdown.json",
             {
@@ -310,7 +345,7 @@ def main():
         )
     if still_listening or not released:
         raise RuntimeError("RTX VSR server shutdown or GPU lease release could not be verified")
-    publish(attempt, source, staged_source, before, candidate, measurements, args.output, args.scale, args.quality)
+    print(json.dumps(result, ensure_ascii=False), flush=True)
 
 
 if __name__ == "__main__":

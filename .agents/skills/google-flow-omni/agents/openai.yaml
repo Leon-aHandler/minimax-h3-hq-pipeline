@@ -1,0 +1,4 @@
+interface:
+  display_name: "Google Flow Omni 视频工作流"
+  short_description: "使用内置浏览器在 Flow 生成分镜，保留原声并按帧剪辑验收"
+  default_prompt: "用 $google-flow-omni 在已登录的 Flow 项目继续制作竖屏短片，核对已完成镜头和点数，保留中文原声。"

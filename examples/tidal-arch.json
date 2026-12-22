@@ -1,0 +1,42 @@
+{
+  "scene_id": "tidal_arch",
+  "title": "潮汐观测站",
+  "asset_library": "tidal-assets.json",
+  "actors": [
+    {"id": "grazer", "asset": "archback", "label": "潮背兽", "location": [-2, 8, 0], "yaw_deg": -138},
+    {"id": "observer", "asset": "warden", "label": "观测员", "location": [2.0, -2.6, 0], "face_at": [-2, 8, 1], "look_at": "grazer"}
+  ],
+  "axis_pair": ["observer", "grazer"],
+  "mask_actors": ["grazer", "observer"],
+  "shots": [
+    {
+      "id": "T01",
+      "camera": {"location": [0.2, -10, 0.75], "target": [0, 5, 2.15], "focal_mm": 36},
+      "mid_frame_idx": 55,
+      "mid_camera": {"location": [0.5, -10, 0.85], "target": [0, 5, 2.6], "focal_mm": 34},
+      "mid_actors": {
+        "grazer": {"location": [-1.5, 6.8, 0], "pose": "stride", "yaw_deg": -156},
+        "observer": {"pose": "leaning_brace"}
+      },
+      "end_camera": {"location": [0.8, -10, 0.8], "target": [0, 4, 2.15], "focal_mm": 32},
+      "end_actors": {"grazer": {"location": [-1.2, 5.5, 0], "pose": "landing", "yaw_deg": -170}},
+      "flux": {
+        "seeds": [41, 42],
+        "views": {
+          "start": {"grazer": "three_quarter", "observer": "back"},
+          "mid": {"grazer": "three_quarter", "observer": "back"},
+          "end": {"grazer": "front", "observer": "back"}
+        },
+        "subject": "Use the first image for scale, shadows, framing and ground contact. A naturalistic coastal wildlife photograph. Replace each proxy with its living subject. A short white navigation beacon with a rust-red cap on the right, cool tidal flats, a low warm sun from the right behind the animal.",
+        "start": "All six feet rest on the reflective mudflat. The surveyor watches from the near right.",
+        "mid": "The near forefoot is raised during one slow stride. Small droplets slide from it. The surveyor leans forward.",
+        "end": "The grazer has moved closer and lowers its weight. Ripples spread around its feet."
+      },
+      "h3": {
+        "frames": 124, "pass1": [960, 544], "pass2": [1440, 832], "denoise": 0.35,
+        "seed1": 7611, "seed2": 7612,
+        "prompt": "integrated_multimodal_description: [Shot 1] A continuous low wide shot across a tidal flat at sunset. An adult surveyor in an orange jacket watches a six-legged grazer approach. The camera slides gently right. A navigation beacon remains behind them. Warm sunlight grazes the single ivory plate on its dark shell. Around 2.3 seconds the grazer lifts a forefoot. It takes one slow step and settles its weight, sending a ring through the shallow water. The observer quietly says <d>[Chinese] 它回来了。</d>\n\noverall_soundscape: Gentle wind, one heavy wet footfall, distant gulls, a quiet single voice.\n\nnon_diegetic_music: None."
+      }
+    }
+  ]
+}
