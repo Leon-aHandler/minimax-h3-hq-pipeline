@@ -77,7 +77,7 @@ C:\AI\pi-H3\python\python.exe scripts\run_two_pass.py `
 
 ## 本机知识检索
 
-新建影视项目时，可按[检索手册](docs/film-search.md)用项目需求查结构、开场、调度、摄影、表演、制作与后期。先核对来源和版本，缺少依据时说明。新写 H3 镜头可在首行用 `@knowledge true`，再接可选的 `@film` 与 `@performance`。Flow 新工作流和共享后期清单使用 `"knowledge": true`。参考[本地复核单](docs/kb-workflow.md)，不要把本机检索记录发给云端。复现历史工程时沿用原计划与原指纹。
+新建 H3 或 Google Flow 项目时，先按[检索手册](docs/film-search.md)运行 `scripts/film_search.py plan`，结合项目要求和可靠依据写剧本与分镜。已有关键动作可用 `scripts/film_lesson.py` 从[简报](examples/knowledge-brief.json)生成双引擎草案。保留创作者明确选择、原词和音轨要求，缺少依据时说明。生成预检默认检索并应用合适的方向，查看[知识复核单](docs/kb-workflow.md)中的 `applied` 与 `checks`，解决冲突后再生成。不要把本机检索记录发给云端。复现历史工程时沿用已保存的计划与指纹，只有原始输入时加 `--no-knowledge`。共享后期清单仍用 `"knowledge": true` 主动启用复核。
 
 ## 四、新写对白的表演与复听
 

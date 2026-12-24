@@ -103,6 +103,7 @@ class DialogueTests(unittest.TestCase):
             d.flow_shot({"has_dialogue": False, "performance":"pressure"})
 
     def test_flow_legacy_fingerprint_and_inheritance(self):
+        self.wf["knowledge"] = False
         del self.shot["performance"]
         del self.wf["performance"]
         legacy = flow.compile_plan(self.wf, self.root)["desk"]
@@ -118,6 +119,7 @@ class DialogueTests(unittest.TestCase):
         self.assertEqual(flow.compile_plan(self.wf, self.root)["desk"]["fingerprint"], legacy["fingerprint"])
 
     def test_look_bible_and_frozen_plan(self):
+        self.wf["knowledge"] = False
         self.wf["compile_with_look_bible"] = True
         before = deepcopy(self.wf)
         jobs = flow.compile_plan(self.wf, self.root, look_bible={})

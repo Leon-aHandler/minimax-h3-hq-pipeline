@@ -1,10 +1,13 @@
-"""Optional offline review sheets. Retrieval is never a source of model instructions."""
+"""Local reviews and bounded creative direction for H3 and Google Flow."""
 
 from __future__ import annotations
 
 from html import escape
 import json
+import os
 import re
+
+import knowledge_creation as creation
 
 
 # Checks are stable, authored questions. Retrieved text is evidence, never executable.
@@ -62,8 +65,14 @@ def h3_request(text):
 
 def _database():
     from film_kb import KnowledgeBase
+    from film_kb.store import DEFAULT_LIBRARY, HOME, ROOT
 
     # The first lookup checks source changes. Avoid re-scanning the corpus for each shot.
+    if not os.getenv("FILM_KB_LIBRARY") and not DEFAULT_LIBRARY.is_dir():
+        # Fresh clone: do not prune the user's index just because the separate notes are offline.
+        from pathlib import Path
+        return KnowledgeBase(library=ROOT / "knowledge",
+                             home=Path(os.getenv("FILM_KB_HOME") or HOME) / "bundled", auto_refresh=False)
     return KnowledgeBase(auto_refresh=False)
 
 
@@ -165,8 +174,9 @@ class Adviser:
     def __init__(self):
         self.kb = None
         self.cache = {}
+        self.snapshot = None
 
-    def review(self, value, engine, shot, *, post=False):
+    def review(self, value, engine, shot, *, post=False, choices=None):
         if value is False or value is None:
             return None
         query, stages, purpose, limit, minimum = _settings(
@@ -177,12 +187,17 @@ class Adviser:
         items = []
         for stage in stages:
             topic = "" if stage == "production" and shot.get("production_context") else TOPICS[stage]
+            if choices and stage in choices:
+                topic = " ".join([*choices[stage], topic])
             question = query or (topic + " " + _context(shot, stage)).strip()
             key = (engine, stage, purpose, limit, minimum, question)
             if key not in self.cache:
                 data = self.kb.search(
                     question, engine=engine, stage=stage, purpose=purpose, limit=limit, min_level=minimum
                 )
+                if self.snapshot is not None and self.snapshot != data.get("snapshot"):
+                    raise ValueError("知识库在工作流编译期间已更新，请重新预检。")
+                self.snapshot = data.get("snapshot")
                 refs = []
                 if not data["abstained"]:
                     for hit in data["hits"][:limit]:
@@ -213,11 +228,26 @@ class Adviser:
             version=1, engine=engine, purpose=purpose, min_level=minimum, local_only=True, items=items
         )
 
+    def create(self, request, engine, shot):
+        """Resolve once before hashing. An explicit question is still a read-only review."""
+        if request is False or request is None:
+            return shot["prompt"], None
+        if request is not True:
+            sheet = self.review(request, engine, shot)
+            return creation.apply(shot, engine, sheet, None), sheet
+        choices = creation.targets(shot, engine)
+        stages = _automatic(shot)
+        if not shot.get("film_review"):
+            stages = list(dict.fromkeys([*choices, "directing", "camera", *stages]))
+        sheet = self.review(dict(stages=stages), engine, shot, choices=choices)
+        if (not shot.get("film_review") and shot.get("film") is not False and not (choices.keys() - {"acting"})
+                and not creation.matches(creation.scene_text(shot["prompt"]), creation.MULTI)):
+            focus = self.review({"stage": "production", "query": creation.FOCUS_QUERY}, engine, shot)
+            sheet["items"].extend(focus["items"])
+        return creation.apply(shot, engine, sheet, choices), sheet
 
-def h3_review(nodes):
-    request = getattr(nodes, "knowledge_request", None)
-    if request is None:
-        return None
+
+def _h3_shot(nodes):
     node = nodes["5"]
     first, second = node["inputs"], nodes["22"]["inputs"]
     route = (
@@ -235,18 +265,32 @@ def h3_review(nodes):
         f"H3 {route}，一采 {first['width']}×{first['height']}、{first['length']} 帧，"
         f"如何复现 {second['width']}×{second['height']} 的原生音画二采参数？"
     )
-    shot = dict(node.get("_meta", {}), prompt=first["prompt"], production_context=context)
-    return Adviser().review(request, "h3", shot)
+    return dict(node.get("_meta", {}), prompt=first["prompt"], production_context=context,
+                seconds=first["length"] / 24)
 
 
-def flow_review(adviser, request, job):
-    if request is None or request is False:
-        return None
+def h3_create(nodes):
+    return Adviser().create(getattr(nodes, "knowledge_request", None), "h3", _h3_shot(nodes))
+
+
+def h3_review(nodes):
+    return Adviser().review(getattr(nodes, "knowledge_request", None), "h3", _h3_shot(nodes))
+
+
+def _flow_shot(job):
     context = (
         f"Google Flow {job['model']}，{job['ratio']} {job['seconds']} 秒，"
         "生成前怎样用 prepare、lint 核对分镜和预算？"
     )
-    return adviser.review(request, "flow", dict(job, production_context=context))
+    return dict(job, production_context=context)
+
+
+def flow_create(adviser, request, job):
+    return adviser.create(request, "flow", _flow_shot(job))
+
+
+def flow_review(adviser, request, job):
+    return adviser.review(request, "flow", _flow_shot(job))
 
 
 def post_review(edl):
@@ -288,6 +332,10 @@ def board_section(review):
     parts = [
         "<details><summary>本地知识复核</summary><small>以下证据为制订计划时保存的版本，复用前请核对当前状态。</small>"
     ]
+    for change in review.get("applied", []):
+        parts.append(f"<p>已应用 {escape(change['ref'])} · {escape(change['direction'])}</p>")
+    for check in review.get("checks", []):
+        parts.append(f"<p>{escape(check['code'])} · {escape(check['message'])}</p>")
     for item in review["items"]:
         parts.append(f"<p>{escape(item['check'])}</p>")
         if item["abstained"]:

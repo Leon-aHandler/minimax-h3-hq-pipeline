@@ -89,7 +89,8 @@ class FilmHookTests(unittest.TestCase):
         self.assertEqual(lint.lint_flow_project(self.wf)["non_dialogue_shots"], 1)
 
     def test_legacy_inputs_and_fingerprint_before_and_after_direction(self):
-        graph = build_graph(*DIMS, SILENT)
+        graph = build_graph(*DIMS, "@knowledge false\n" + SILENT)
+        self.wf["knowledge"] = False
         self.assertNotIn("film_review", preflight(graph))
         self.assertEqual(graph["5"]["inputs"]["prompt"], SILENT)
         del self.shot["performance"], self.wf["performance"]

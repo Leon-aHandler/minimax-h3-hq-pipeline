@@ -30,9 +30,13 @@ def episode_checks(item, key):
     return [f"{label} · {questions[stage].strip()}" for stage, label in EPISODE_STAGES.items()]
 
 
-@lru_cache(maxsize=1)
 def library():
-    book = json.loads(LIBRARY.read_text(encoding="utf-8-sig"))
+    return _library(LIBRARY.read_bytes())
+
+
+@lru_cache(maxsize=1)
+def _library(data):
+    book = json.loads(data.decode("utf-8-sig"))
     if book["version"] != 2:
         raise ValueError("Unsupported film library version")
     for section in FIELDS.values():

@@ -94,13 +94,15 @@ def prepare(args):
         graph = variant_graph(mode, names, args.prompt_file.read_text(encoding="utf-8-sig").strip(),
                               (args.pass1_width, args.pass1_height), (args.width, args.height),
                               args.frames, (args.seed1, args.seed2), args.denoise)
-        plan = preflight(graph)
+        plan = preflight(graph, no_knowledge=args.no_knowledge)
         if any(w.startswith("H3_SECTIONS") for w in plan["warnings"]):
             raise ValueError("Use the official three H3 prompt sections")
         show_warnings(plan)
         shape = {"frames": args.frames, "size": [args.width, args.height], "fps": "24"}
     spec = {"workflow": graph, "media": shape, "mode": mode, "cpu": args.cpu,
             "files": {n: sha256(p) for n, p in zip(names, sources)}, "weight_sha256": MODELS[mode][-1]}
+    if hasattr(graph, "knowledge_original"):
+        spec["knowledge_source"] = graph.knowledge_source_sha
     return spec, dict(zip(names, sources))
 
 
@@ -168,7 +170,19 @@ def complete(dest, spec):
     record = json.loads((dest / "result.json").read_text(encoding="utf-8"))
     expected = ({f"masks/{i:06d}.png" for i in range(spec["media"]["frames"])}
                 if spec["mode"] in ("depth", "sam") else {"pass1.mp4", "pass2.mp4"})
-    if record["spec"] != spec or set(record["files"]) != expected:
+    saved = record["spec"]
+    graph = spec.get("workflow")
+    if saved != spec and hasattr(graph, "knowledge_original"):
+        # Rebuild the previous request for a completed take, preserving all non-prompt inputs.
+        from copy import deepcopy
+        spec = deepcopy(spec)
+        if "knowledge_source" in saved:
+            previous = saved["workflow"]["5"]["inputs"]["prompt"]
+        else:
+            spec.pop("knowledge_source", None)
+            previous = graph.knowledge_original
+        spec["workflow"]["5"]["inputs"]["prompt"] = previous
+    if saved != spec or set(record["files"]) != expected:
         raise ValueError("Existing output has different inputs, use another output directory")
     for key, digest in record["files"].items():
         file = (dest / key).resolve(strict=True)
@@ -192,6 +206,8 @@ def run_graph(args, cfg, spec, sources, dest):
     extra = run / "models.yaml"
     extra.write_text(yaml.safe_dump(paths), encoding="utf-8")
     write_json(run / "workflow-api.json", spec["workflow"])
+    if review := getattr(spec["workflow"], "knowledge_review", None):
+        write_json(run / "knowledge-review.json", review)
     write_json(run / "request.json", spec)
     write_json(run / "configuration.json", {"mode": args.mode, "cpu": args.cpu, **spec["media"]})
     for name, source in sources.items():
@@ -266,6 +282,7 @@ def main():
     parser.add_argument("--cpu", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--prompt-file", type=Path)
+    parser.add_argument("--no-knowledge", action="store_true", help="Replay H3 without automatic knowledge direction")
     parser.add_argument("--port", type=int)
     parser.add_argument("--denoise", type=float, default=0.35)
     for opt, default in (("resolution", 504), ("pass1-width", 960), ("pass1-height", 544),
@@ -281,7 +298,8 @@ def main():
     dest = args.out_dir.resolve()
     spec, sources = prepare(args)
     if args.dry_run:
-        print(json.dumps({"dry_run": True, "spec": spec, "weight_present": model_path(args.mode).is_file()},
+        print(json.dumps({"dry_run": True, "spec": spec, "weight_present": model_path(args.mode).is_file(),
+                          "knowledge_review": getattr(spec["workflow"], "knowledge_review", None)},
                          indent=2, ensure_ascii=False))
         return
     try:

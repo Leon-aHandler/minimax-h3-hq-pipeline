@@ -12,6 +12,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from dialogue_direction import FLOW_LINE, H3_LINE, HEADERS, flow_shot, h3_prompt
+from film_brief import draft, needs_draft
 from film_school import flow_direction, h3_direction, library
 
 
@@ -23,7 +24,7 @@ def _text(obj, name):
     value = obj.get(name) if isinstance(obj, dict) else None
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"Missing text for {name}")
-    if (re.search(r'[<>"“”\x00-\x1f]|@film\b|@performance\b', value, re.I)
+    if (re.search(r'[<>"“”\x00-\x1f]|@(film|performance|knowledge)\b', value, re.I)
             or any(tag in value for tag in HEADERS)):
         raise ValueError(f"Use a single line without quotes or model tags for {name}")
     return value.strip()
@@ -63,11 +64,13 @@ def _shot(project, shot, sid):
         cue = f"{speaker} speaks in Mandarin before the fifth second"
         h3_line = f" (S1) {cue} <d>[Chinese] {line}</d>"
         flow_line = f" {cue} “{line}”"
-        sound += " One clear foreground voice. The listener stays silent."
+        sound += (" One clear foreground voice. No other voices." if "brief" in project
+                  else " One clear foreground voice. The listener stays silent.")
         edit["subs"] = [[0.5, 4.5, line]]
     else:
         scene += f" Complete the action within {frames / FPS:g} seconds and hold the result."
-        sound += " No speech. Both mouths stay closed."
+        sound += (" No speech. Keep any visible mouths closed." if "brief" in project
+                  else " No speech. Both mouths stay closed.")
 
     flow["prompt"] = scene + flow_line + " " + sound
     h3 = "\n".join(directives) + (
@@ -95,8 +98,16 @@ def _shot(project, shot, sid):
 
 
 def compile_lesson(project):
-    """Return deterministic UTF-8 source texts, with no engine or filesystem side effects."""
+    """Compile authored shots directly, or resolve a partial brief against the local index first."""
     name = _text(project, "name")
+    enabled = project.get("knowledge", True)
+    if type(enabled) is not bool:
+        raise ValueError("Lesson knowledge must be true or false")
+    selection = None
+    if needs_draft(project):
+        if not enabled:
+            raise ValueError("Without knowledge supply a complete project with structure and film cards")
+        project, selection = draft(project)
     story = project.get("story")
     for field in ("goal", "obstacle", "cost", "payoff", "next_question"):
         _text(story, field)
@@ -113,6 +124,8 @@ def compile_lesson(project):
     }
     if "look_bible" in project:
         workflow["look_bible"] = project["look_bible"]
+    if not enabled:
+        workflow["knowledge"] = False
     review = {
         "name": name, "story": story, "structure": project["structure"],
         "aspect_ratio": workflow["aspect_ratio"], "fps": FPS,
@@ -127,6 +140,9 @@ def compile_lesson(project):
         "shots": [],
     }
     files = {}
+    if selection:
+        files["project.json"] = _json(project)
+        review["draft"] = selection
     cursor = 0
     for i, (shot, beat) in enumerate(zip(shots, beats)):
         sid = f"S{i + 1:02d}"
@@ -138,6 +154,8 @@ def compile_lesson(project):
         if (i == 0) != ("opening" in card):
             raise ValueError("Set opening on S01 only")
         h3, flow, row = _shot(project, shot, sid)
+        if not enabled:
+            h3 = "@knowledge false\n" + h3
         files[row["h3_prompt"]] = h3
         workflow["shots"].append(flow)
         row["start_frame"] = cursor
@@ -177,9 +195,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument("--no-knowledge", action="store_true", help="Replay a fully authored lesson offline without retrieval")
     args = parser.parse_args(argv)
     try:
         project = json.loads(args.project.read_text("utf-8-sig"))
+        if args.no_knowledge:
+            project["knowledge"] = False
         print(export_lesson(project, args.out_dir))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

@@ -38,6 +38,8 @@ SUPPORTED_ASPECT_RATIOS: dict[str, float] = {
 
 SUPPORTED_FPS: set[int] = {24, 25, 30, 48, 50, 60}
 _MODEL_PATTERN = re.compile(r"^(?:Omni|Veo)\b.{0,60}$", re.IGNORECASE)
+# Canonical JSON digest of the released EP03 workflow. An edited copy is a new project.
+_FROZEN_EP03 = "bf15ac4aed4ce9fd8ff1f9392180c24ce232f18649477ecf3026e6f0070f91e7"
 
 
 def require(ok, message):
@@ -173,7 +175,36 @@ def _load_optional_json(value: Any, base_dir: Path) -> dict[str, Any] | None:
     return None
 
 
-def compile_plan(wf, refs, *, look_bible: dict[str, Any] | None = None):
+def _reference_hashes(images):
+    return {
+        k: ([x["sha256"] for x in v] if isinstance(v, list) else v["sha256"])
+        for k, v in images.items()
+    }
+
+
+def _base_shot(wf, shot, look_bible):
+    # A local question or review must never enter a native prompt compiler.
+    shot = {k: v for k, v in shot.items() if k != "knowledge"}
+    shot = flow_direction(shot, wf.get("film"))
+    shot = flow_shot(shot, wf.get("performance"))
+    if wf.get("compile_with_look_bible") and isinstance(look_bible, dict):
+        prompt = commercial_lint.compile_flow_prompt(shot, look_bible, style_prefix=wf.get("style", ""))
+    else:
+        prompt = " ".join([wf.get("style", "").strip(), shot["prompt"].strip()]).strip()
+    return dict(shot, prompt=prompt)
+
+
+def _verify_workflow(wf, previous):
+    require(previous["workflow_hash"] == digest(wf)
+            and set(previous["jobs"]) == {s["id"] for s in wf["shots"]},
+            "Run already has a different plan. Use a new --run.")
+
+
+def compile_plan(wf, refs, *, look_bible: dict[str, Any] | None = None,
+                 no_knowledge: bool = False, previous_plan: dict[str, Any] | None = None):
+    """Resolve new directions before hashing. Revalidate an existing run without searching again."""
+    if previous_plan is not None:
+        _verify_workflow(wf, previous_plan)
     model = _validate_model(wf.get("model", "Omni 1.2 Flash"))
     ratio = str(wf.get("aspect_ratio") or wf.get("ratio") or "9:16")
     target_ar = _aspect_ratio_value(ratio)
@@ -185,9 +216,10 @@ def compile_plan(wf, refs, *, look_bible: dict[str, Any] | None = None):
     if budget_cap is not None:
         require(type(budget_cap) in (int, float) and math.isfinite(budget_cap) and budget_cap > 0, "Invalid budget_cap_credits")
 
-    jobs, used = {}, set()
+    jobs, used, requests = {}, set(), {}
     adviser = kb_workflow.Adviser()
-    compile_with_lb = bool(wf.get("compile_with_look_bible")) and isinstance(look_bible, dict)
+    default_request = wf.get("knowledge", digest(wf) != _FROZEN_EP03)
+    look_hash = digest(look_bible) if look_bible is not None else None
 
     for s in wf["shots"]:
         key = s["id"]
@@ -235,36 +267,53 @@ def compile_plan(wf, refs, *, look_bible: dict[str, Any] | None = None):
                 require(last <= t < u <= b and line.strip(), f"Invalid subtitles in {key}")
                 last = u
 
-        # Resolve once before hashing, for both simple and Look Bible prompts.
         require("knowledge_review" not in s, "knowledge_review belongs to the local plan only")
-        request = s.get("knowledge", wf.get("knowledge"))
-        if "knowledge" in s:
-            s = dict(s)
-            del s["knowledge"]
-        s = flow_direction(s, wf.get("film"))
-        s = flow_shot(s, wf.get("performance"))
-        if compile_with_lb:
-            prompt = commercial_lint.compile_flow_prompt(
-                s, look_bible, style_prefix=wf.get("style", "")
-            )
+        require("look_bible_hash" not in s, "look_bible_hash belongs to the local plan only")
+        if previous_plan is not None:
+            old = previous_plan["jobs"][key]
+            if "look_bible_hash" in old:
+                same_look = old["look_bible_hash"] == look_hash
+            else:
+                # Inline looks are covered by the workflow hash. Legacy external looks
+                # had no digest, so only their compiled prompt can be compared.
+                inline = isinstance(look_bible, dict) and look_bible == wf.get("look_bible")
+                same_look = inline or not wf.get("compile_with_look_bible") or (
+                    _base_shot(wf, s, look_bible)["prompt"] == old["prompt"]
+                )
+            require(same_look, "Look Bible changed. Use a new --run.")
+            require(old["id"] == key and _reference_hashes(old["reference_files"]) == _reference_hashes(images),
+                    "Existing references changed. Use a new --run.")
+            jobs[key] = old
         else:
-            prompt = " ".join([wf.get("style", "").strip(), s["prompt"].strip()]).strip()
-
-        # Preserve exact legacy fingerprint format when fps == 24 and no ingredients
-        spec: dict[str, Any] = dict(model=shot_model, ratio=ratio, seconds=s["seconds"], outputs=1, prompt=prompt)
-        if fps != 24:
-            spec["fps"] = fps
-        hash_refs: dict[str, Any] = {
-            k: ([x["sha256"] for x in v] if isinstance(v, list) else v["sha256"])
-            for k, v in images.items()
-        }
-        spec["fingerprint"] = digest([spec, hash_refs])
-        jobs[key] = {**s, **spec, "reference_files": images}
-        if sheet := kb_workflow.flow_review(adviser, request, jobs[key]):
-            jobs[key]["knowledge_review"] = sheet
+            request = False if no_knowledge else s.get("knowledge", default_request)
+            disabled = {field: False for field in ("film", "performance") if s.get(field, wf.get(field)) is False}
+            requests[key] = (request, disabled)
+            job = _base_shot(wf, s, look_bible)
+            job.update(model=shot_model, ratio=ratio, outputs=1, reference_files=images)
+            if look_bible is not None or wf.get("compile_with_look_bible"):
+                job["look_bible_hash"] = look_hash
+            if fps != 24:
+                job["fps"] = fps
+            jobs[key] = job
 
     require(sum(e["frames"] for j in jobs.values() for e in j["edits"]) == wf["total_frames"],
             "Timeline total differs from total_frames")
+    for key, job in jobs.items():
+        if previous_plan is None and requests[key][0] is not False:
+            request, disabled = requests[key]
+            job["prompt"], sheet = kb_workflow.flow_create(adviser, request, {**job, **disabled})
+            if sheet:
+                job["knowledge_review"] = sheet
+
+        # Only the final native request and source hashes determine the receipt identity.
+        spec = {k: job[k] for k in ("model", "ratio", "seconds", "outputs", "prompt")}
+        if fps != 24:
+            spec["fps"] = fps
+        fingerprint = digest([spec, _reference_hashes(job["reference_files"])])
+        if previous_plan is not None:
+            require(job["fingerprint"] == fingerprint, f"Saved request for {key} changed. Use a new --run.")
+        else:
+            job["fingerprint"] = fingerprint
     return jobs
 
 
@@ -791,17 +840,46 @@ def _clean_references(root: Path, jobs: dict[str, Any]) -> None:
                 clean_one(val)
 
 
-def prepare(root, wf, jobs, *, clean_refs: bool = False):
+def _review_compiled_plan(plan, look_bible, client_brief):
+    """Check the exact final requests once, with no second round of film/dialogue expansion."""
+    reviews = {k: j["knowledge_review"] for k, j in plan["jobs"].items() if j.get("knowledge_review")}
+    if not reviews:
+        return
+    report = commercial_lint.lint_flow_project(plan, look_bible=look_bible, client_brief=client_brief)
+    for issue in report["issues"]:
+        if issue["severity"] != "ERROR":
+            continue
+        code = issue["code"]
+        target = issue["target_id"].partition(":")[0]  # Subtitle issues carry a :editN suffix.
+        if code == "FLOW_BUDGET_CAP_EXCEEDED":
+            # Surface this project-wide warning once, including on the local board.
+            target = next(iter(reviews))
+        if target in reviews:
+            message = issue["message"] + " " + issue["suggestion"]
+            checks = reviews[target].setdefault("checks", [])
+            warning = dict(code=code, status="warn", message=message)
+            if warning not in checks:
+                checks.append(warning)
+
+
+def prepare(root, wf, jobs, *, clean_refs: bool = False, look_bible=None, client_brief=None):
     root.mkdir(parents=True, exist_ok=True)
     previous = root / "plan.json"
-    if previous.exists():
-        previous_plan = read(previous)
-        require(previous_plan["workflow_hash"] == digest(wf), "Run already has a different plan. Use a new --run.")
-        # A knowledge-base refresh must not rewrite an existing shot's evidence.
+    previous_plan = read(previous) if previous.exists() else None
+    if previous_plan is not None:
+        _verify_workflow(wf, previous_plan)
+        require(jobs.keys() == previous_plan["jobs"].keys(), "Shot list changed. Use a new --run.")
+        # Also protect callers that compiled fresh jobs before passing us an existing run.
         for key, job in jobs.items():
-            old = previous_plan["jobs"].get(key, {})
-            if old.get("fingerprint") == job["fingerprint"] and "knowledge_review" in old:
-                jobs[key] = dict(job, knowledge_review=old["knowledge_review"])
+            old = previous_plan["jobs"][key]
+            require(_reference_hashes(old["reference_files"]) == _reference_hashes(job["reference_files"]),
+                    "Existing references changed. Use a new --run.")
+            if "look_bible_hash" in old:
+                require(old["look_bible_hash"] == job.get("look_bible_hash"), "Look Bible changed. Use a new --run.")
+            path = root / "prompts" / (key + ".txt")
+            require(not path.exists() or path.read_text(encoding="utf-8").strip() == old["prompt"],
+                    f"Prompt file for {key} changed. Preserve it and use a new --run.")
+        jobs.update(previous_plan["jobs"])
     for j in jobs.values():
         require(state(root, j)[0] != "changed", "Existing references changed. Use a new --run.")
     if clean_refs:
@@ -819,9 +897,19 @@ def prepare(root, wf, jobs, *, clean_refs: bool = False):
     for opt_key in ("budget_cap_credits", "look_bible", "client_brief", "narrative_profile"):
         if opt_key in wf:
             plan_doc[opt_key] = wf[opt_key]
-    save(previous, plan_doc)
+    if previous_plan is None:
+        if look_bible is None and isinstance(wf.get("look_bible"), dict):
+            look_bible = wf["look_bible"]
+        if client_brief is None and isinstance(wf.get("client_brief"), dict):
+            client_brief = wf["client_brief"]
+        _review_compiled_plan(plan_doc, look_bible, client_brief)
+        save(previous, plan_doc, exclusive=True)
+    elif clean_refs:
+        save(previous, previous_plan)
     for k, j in jobs.items():
-        save(root / "prompts" / (k + ".txt"), j["prompt"] + "\n")
+        prompt_file = root / "prompts" / (k + ".txt")
+        if previous_plan is None or not prompt_file.exists():
+            save(prompt_file, j["prompt"] + "\n")
     path = root / "timeline.json"
     if not path.exists():
         save(
@@ -877,11 +965,13 @@ def main(argv=None):
     p.add_argument("--take", type=int, help="1-based take number for select-take")
     p.add_argument("--retake", action="store_true", help="Allow reserving a retake for an already-received shot")
     p.add_argument("--clean-refs", action="store_true", help="Bilateral pre-clean reference keyframes on prepare")
+    p.add_argument("--no-knowledge", action="store_true",
+                   help="Prepare a fresh run without automatic knowledge directions, including per-shot overrides")
     p.add_argument("--asr", action="store_true")
     p.add_argument("--json", dest="as_json", action="store_true", help="Output structured JSON for status")
     p.add_argument("--timeline", type=Path, help="Optional timeline.json for lint")
     p.add_argument("--look-bible", type=Path, help="Optional look_bible.json for prepare/lint")
-    p.add_argument("--brief", type=Path, help="Optional client_brief.json for lint")
+    p.add_argument("--brief", type=Path, help="Optional client_brief.json for prepare/lint")
     p.add_argument("--profile", choices=tuple(commercial_lint.PROFILES.keys()), default=None)
     p.add_argument("--json-out", type=Path, help="Write lint JSON report to path")
     p.add_argument("--md-out", type=Path, help="Write lint Markdown report to path")
@@ -927,9 +1017,21 @@ def main(argv=None):
         wf_path = args.workflow or (REPO_ROOT / "workflows/google_flow_omni_ep03.json")
         wf = read(wf_path)
         lb_obj = read(args.look_bible.resolve(strict=True)) if args.look_bible else _load_optional_json(wf.get("look_bible"), wf_path.resolve().parent)
-        jobs = compile_plan(wf, args.refs or resolve_repo_path(wf["references"]), look_bible=lb_obj)
-        prepare(root, wf, jobs, clean_refs=args.clean_refs)
+        prior = root / "plan.json"
+        refs = args.refs or (resolve_repo_path(wf["references"]) if wf.get("references") else wf_path.resolve().parent)
+        jobs = compile_plan(wf, refs, look_bible=lb_obj,
+                            no_knowledge=args.no_knowledge, previous_plan=read(prior) if prior.exists() else None)
+        brief = None
+        if not prior.exists() and any(j.get("knowledge_review") for j in jobs.values()):
+            brief = read(args.brief.resolve(strict=True)) if args.brief else _load_optional_json(
+                wf.get("client_brief"), wf_path.resolve().parent
+            )
+        prepare(root, wf, jobs, clean_refs=args.clean_refs, look_bible=lb_obj, client_brief=brief)
         plan_doc = read(root / "plan.json")
+        for key, job in plan_doc["jobs"].items():
+            for check in job.get("knowledge_review", {}).get("checks", []):
+                if check["status"] in ("warn", "warning", "fail", "error"):
+                    print(f"[Flow {key}] {check['code']} {check['message']}", file=sys.stderr)
     else:
         plan_doc = read(root / "plan.json")
         jobs = plan_doc["jobs"]

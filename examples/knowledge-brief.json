@@ -1,0 +1,17 @@
+{
+  "name": "最后一张票",
+  "brief": "两难选择，开场当面受阻。哥哥想赶末班车，又不愿让妹妹一个人看店。",
+  "setting": "Vertical 9:16. In a small repair shop at dusk, an adult brother in charcoal stands left of a wooden counter. His adult sister in blue stays right. Soft window light from the left.",
+  "ambience": "Quiet workshop, distant street sounds.",
+  "voices": {"Brother": "low, tired, measured"},
+  "moments": {
+    "decision": {
+      "action": "哥哥把车票压在工具盒底下，目光转向妹妹。",
+      "speech": {"speaker": "Brother", "line": "你去吧，今天我守店。", "aim": "relieve his sister", "stress": "我"}
+    },
+    "payoff": "妹妹把店门钥匙放进哥哥手里，慢慢收回自己的手。",
+    "obstacle": "妹妹用手掌压住车票，手指却在微微发抖。",
+    "goal": "双人中景，哥哥伸手取车票，妹妹从柜台另一侧拦住他。",
+    "clue": "妹妹松开手，指尖露出一道包扎过的伤口。"
+  }
+}

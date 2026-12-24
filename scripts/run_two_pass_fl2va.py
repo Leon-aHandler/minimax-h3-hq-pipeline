@@ -192,6 +192,7 @@ def main():
     parser.add_argument("--keep-pass1-mp4", action="store_true", help="Also save <out-stem>.pass1.mp4 alongside the final MP4")
     parser.add_argument("--review-motion", action="store_true", help="Keep Pass 1 and generate a CPU motion report and aligned contact sheet after GPU shutdown")
     parser.add_argument("--prompt-file", type=Path, required=True)
+    parser.add_argument("--no-knowledge", action="store_true", help="Replay without automatic knowledge direction")
     parser.add_argument("--out", type=Path, required=True, help="Output MP4 path for Pass 2 native AV video")
     parser.add_argument("--pass1-width", type=int, default=960)
     parser.add_argument("--pass1-height", type=int, default=544)
@@ -257,7 +258,7 @@ def main():
     )
 
     try:
-        plan = preflight(nodes, images)
+        plan = preflight(nodes, images, no_knowledge=args.no_knowledge)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
     if args.dry_run:
@@ -267,6 +268,7 @@ def main():
             "has_mid_guide": mid_src is not None,
             "mid_frame_idx": args.mid_frame_idx if mid_src else None,
             "preflight": plan,
+            "final_prompt": nodes["5"]["inputs"]["prompt"],
             "review_motion": args.review_motion,
             "audio_guide": str(audio_src) if audio_src else None,
             "audio_guide_slots": len(pcm) // 3200 if pcm else 0,

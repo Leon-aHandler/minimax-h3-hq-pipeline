@@ -72,9 +72,10 @@ class Integration(unittest.TestCase):
         self.wf = flow.read(ROOT / "examples/dialogue-flow.json")
 
     def test_legacy_and_disabled_never_touch_kb(self):
-        pending = build_graph(*DIMS, self.h3)
+        pending = build_graph(*DIMS, "@knowledge false\n" + self.h3)
         self.assertNotIn("knowledge_review", preflight(pending))
-        self.assertEqual(build_graph(*DIMS, "@knowledge false\n" + self.h3), pending)
+        self.assertEqual(build_graph(*DIMS, self.h3), pending)
+        self.wf["knowledge"] = False
         jobs = flow.compile_plan(self.wf, self.base)
         self.wf.update(knowledge=True)
         self.wf["shots"][0]["knowledge"] = False
@@ -84,7 +85,7 @@ class Integration(unittest.TestCase):
 
     def test_h3_local_only_with_film_and_dialogue(self):
         source = "@film " + json.dumps(FILM) + "\n" + self.h3
-        base = build_graph(*DIMS, source)
+        base = build_graph(*DIMS, "@knowledge false\n" + source)
         graph = build_graph(*DIMS, "@knowledge true\r\n" + source)
         self.assertEqual(json.dumps(graph), json.dumps(base))
         result = preflight(graph)
@@ -105,7 +106,7 @@ class Integration(unittest.TestCase):
         self.assertNotIn("knowledge", json.dumps(graph))
 
     def test_h3_reference_graph_no_payload_leak_and_identical_signature(self):
-        plain = build_fl2va_two_pass_graph(*DIMS, self.h3, "a.png", keep_pass1_mp4=True)
+        plain = build_fl2va_two_pass_graph(*DIMS, "@knowledge false\n" + self.h3, "a.png", keep_pass1_mp4=True)
         request = '@knowledge {"stage":"acting","query":"' + PRIVATE + '"}\n'
         graph = build_fl2va_two_pass_graph(*DIMS, request + self.h3, "a.png", keep_pass1_mp4=True)
         self.assertIn("knowledge_review", preflight(graph))
@@ -114,6 +115,7 @@ class Integration(unittest.TestCase):
 
     def test_flow_override_filter_cache_and_frozen_review(self):
         self.wf["film"] = FILM
+        self.wf["knowledge"] = False
         expected = flow.compile_plan(self.wf, self.base)["desk"]
         self.wf["knowledge"] = True
         self.wf["shots"][0]["knowledge"] = dict(
@@ -161,8 +163,9 @@ class Integration(unittest.TestCase):
         self.wf["knowledge"] = True
         flow.compile_plan(self.wf, self.base)
         prompts = [c["query"] for c in self.kb.calls if c["stage"] == "production"]
-        self.assertEqual(len(prompts), 1)
+        self.assertEqual(len(prompts), 2)
         self.assertIn("Google Flow Omni 1.2 Flash，16:9 6 秒", prompts[0])
+        self.assertEqual(prompts[1], hook.creation.FOCUS_QUERY)
 
     def test_real_index_excludes_expired_superseded_and_unapproved_cards(self):
         from film_kb import KnowledgeBase

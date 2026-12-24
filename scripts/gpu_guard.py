@@ -50,14 +50,44 @@ class OutputReceipt:
                 field = "image" if node["class_type"] == "LoadImage" else "audio"
                 inputs[field] = staged[inputs[field]]
             graph[n] = [node["class_type"], inputs]
-        self.digest = hashlib.sha256(json.dumps([graph, attention], sort_keys=True).encode()).hexdigest()
+        self._graph = graph
+        self._attention = attention
+        self.digest = self._digest()
+        self.knowledge = None
+        if hasattr(nodes, "knowledge_original"):
+            self.knowledge = dict(source=nodes.knowledge_source_sha,
+                                  original=self._digest(nodes.knowledge_original),
+                                  prompt=nodes.knowledge_final)
+
+    def _digest(self, prompt=None):
+        graph = self._graph
+        if prompt is not None:
+            graph = graph.copy()
+            for key in ("5", "31"):
+                if key in graph and "prompt" in graph[key][1]:
+                    kind, inputs = graph[key]
+                    graph[key] = [kind, dict(inputs, prompt=prompt)]
+        return hashlib.sha256(json.dumps([graph, self._attention], sort_keys=True).encode()).hexdigest()
+
+    def _matches(self, record):
+        if self.knowledge is None:
+            return record["request"] == self.digest
+        # A named take is a replay. Verify the unmodified recipe, then recompute the
+        # original rendered graph signature with just the previously applied direction.
+        if "knowledge" not in record:
+            return record["request"] in (self.digest, self.knowledge["original"])  # pre-integration take
+        saved = record["knowledge"]
+        return (saved["source"] == self.knowledge["source"]
+                and saved["original"] == self.knowledge["original"]
+                and isinstance(saved["prompt"], str)
+                and record["request"] == self._digest(saved["prompt"]))
 
     def complete(self):
         if not any(p.exists() for p in self.outputs):
             return False
         if self.path.is_file() and all(p.is_file() for p in self.outputs):
             record = json.loads(self.path.read_text(encoding="utf-8"))
-            if (record["request"] == self.digest and record["files"] == [sha256(p) for p in self.outputs]):
+            if self._matches(record) and record["files"] == [sha256(p) for p in self.outputs]:
                 self.result = record["result"]
                 return True
         raise FileExistsError(f"Existing output is incomplete, different or unverified: {self.outputs}")
@@ -65,6 +95,8 @@ class OutputReceipt:
     def save(self, result):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         record = dict(request=self.digest, files=[sha256(p) for p in self.outputs], result=result)
+        if self.knowledge is not None:
+            record["knowledge"] = self.knowledge
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps(record), encoding="utf-8")
         tmp.replace(self.path)

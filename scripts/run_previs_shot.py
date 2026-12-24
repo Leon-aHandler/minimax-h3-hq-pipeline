@@ -199,7 +199,7 @@ def selection_record(jobs: list[dict], saved: dict) -> dict:
         for tag, group in grouped(jobs).items()}}
 
 
-def run_stage(spec_path: Path, shot_id: str, root: Path, stage: str, dry_run: bool, picks=None):
+def run_stage(spec_path: Path, shot_id: str, root: Path, stage: str, dry_run: bool, picks=None, *, no_knowledge=False):
     if picks and stage != "select":
         raise ValueError("--pick is only valid with --stage select")
     h3, jobs, source = prepare(spec_path, shot_id, root)
@@ -310,6 +310,8 @@ def run_stage(spec_path: Path, shot_id: str, root: Path, stage: str, dry_run: bo
         entry = ["run_staged_h3.py", "--stage", stage, "--checkpoint-dir", checkpoint]
     else:
         raise ValueError(f"Unknown stage: {stage}")
+    if no_knowledge:
+        entry.append("--no-knowledge")
     invoke(*entry, *guides, "--prompt-file", prompt_file,
            "--pass1-width", h3["pass1"][0], "--pass1-height", h3["pass1"][1],
            *dimensions, "--frames", h3["frames"], "--denoise", h3["denoise"], "--seed1", h3["seed1"],
@@ -325,10 +327,11 @@ def main():
                         help="Run only this stage. The default is Blender Cycles CPU.")
     parser.add_argument("--pick", nargs="+", metavar="TAG=SEED", help="Select one candidate per guide")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--no-knowledge", action="store_true", help="Replay H3 without automatic knowledge direction")
     args = parser.parse_args()
     try:
         run_stage(args.spec.resolve(strict=True), args.shot, args.out_dir.resolve(), args.stage, args.dry_run,
-                  args.pick)
+                  args.pick, no_knowledge=args.no_knowledge)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
 

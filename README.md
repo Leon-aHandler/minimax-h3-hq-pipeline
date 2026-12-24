@@ -1,6 +1,6 @@
 # MiniMax H3 Local HQ Video Pipeline
 
-[本机影视检索](docs/film-search.md) · [在 H3、Flow 与共享后期查看知识复核单](docs/kb-workflow.md)
+[本机影视检索](docs/film-search.md) · [H3 与 Google Flow 默认知识检索、创作与复核](docs/kb-workflow.md) · [创作简报示例](examples/knowledge-brief.json)
 
 [影视制作知识库 V2 · 编剧、红果对照与双引擎预检](docs/film-school-v2.md) · [同片两种开场的实剪](examples/film-school-ep03/README.md)
 

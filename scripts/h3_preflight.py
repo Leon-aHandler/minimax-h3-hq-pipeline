@@ -41,7 +41,38 @@ def shot_warnings(prompt: str, frames: int) -> list[tuple[str, str, str]]:
     return warnings
 
 
-def preflight(nodes: dict, images: dict[str, Path | None] | None = None) -> dict:
+def _direct(nodes, *, no_knowledge, frozen_prompt):
+    """Finalize both conditioning passes once. Never serialize local evidence into the graph."""
+    first = nodes["5"]["inputs"]
+    second = nodes.get("31", {}).get("inputs", {})
+    if "prompt" in second and second["prompt"] != first["prompt"]:
+        raise ValueError("H3 conditioning prompts differ between passes")
+    if hasattr(nodes, "knowledge_final"):
+        if nodes.knowledge_final != first["prompt"]:
+            raise ValueError("H3 prompt changed after preflight. Rebuild the graph.")
+        return nodes.knowledge_review
+    if frozen_prompt is not None:
+        # A sealed preview already has a final prompt, even if the library has since changed.
+        prompt, review = frozen_prompt, None
+    elif no_knowledge or not hasattr(nodes, "knowledge_request"):
+        return None
+    else:
+        from kb_workflow import h3_create
+        prompt, review = h3_create(nodes)
+    if not isinstance(prompt, str) or not prompt.strip():
+        raise ValueError("Missing compiled H3 prompt")
+    if hasattr(nodes, "knowledge_request"):
+        nodes.knowledge_original = first["prompt"]
+        nodes.knowledge_final = prompt
+        nodes.knowledge_review = review
+    first["prompt"] = prompt
+    if "prompt" in second:
+        second["prompt"] = prompt
+    return review
+
+
+def preflight(nodes: dict, images: dict[str, Path | None] | None = None, *,
+              no_knowledge: bool = False, frozen_prompt: str | None = None) -> dict:
     first = nodes["5"]["inputs"]
     second = nodes["22"]["inputs"]
     schedule = nodes["24"]["inputs"]
@@ -53,6 +84,8 @@ def preflight(nodes: dict, images: dict[str, Path | None] | None = None) -> dict
     prompt, frames = first["prompt"], first["length"]
     if not prompt.strip():
         raise ValueError("Empty H3 prompt")
+    review = _direct(nodes, no_knowledge=no_knowledge, frozen_prompt=frozen_prompt)
+    prompt = first["prompt"]
     sizes = [(v["width"], v["height"]) for v in (first, second)]
     warnings = [f"{code} {msg} {fix}" for code, msg, fix in shot_warnings(prompt, frames)]
     if any(tag + ":" not in prompt for tag in (
@@ -74,9 +107,10 @@ def preflight(nodes: dict, images: dict[str, Path | None] | None = None) -> dict
     for key in ("film_review", "performance_review"):
         if meta.get(key):
             plan[key] = meta[key]
-    if hasattr(nodes, "knowledge_request"):
-        from kb_workflow import h3_review
-        plan["knowledge_review"] = h3_review(nodes)
+    if review is not None:
+        plan["knowledge_review"] = review
+        warnings.extend(f"{check['code']} {check['message']}" for check in review.get("checks", [])
+                        if check["status"] == "warn")
     if not images:
         return plan
     seen = {}

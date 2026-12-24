@@ -116,6 +116,7 @@ class FlowCommercialUpgradeTests(unittest.TestCase):
         self.refs.mkdir()
         self.wf = f.read(ROOT / "workflows/google_flow_omni_ep03.json")
         self.wf["budget_cap_credits"] = 60
+        self.wf["knowledge"] = False  # These tests isolate receipt and credit accounting.
         for j in self.wf["shots"]:
             for role in ("start", "end"):
                 if role in j:

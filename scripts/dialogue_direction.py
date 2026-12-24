@@ -13,9 +13,13 @@ DIRECTIVE = re.compile(r"(?im)^[ \t]*@performance\b([^\r\n]*)\r?\n?")
 HEADERS = ("integrated_multimodal_description:", "overall_soundscape:", "non_diegetic_music:")
 
 
-@lru_cache(maxsize=1)
 def library():
-    book = json.loads(LIBRARY.read_text(encoding="utf-8-sig"))
+    return _library(LIBRARY.read_bytes())
+
+
+@lru_cache(maxsize=1)
+def _library(data):
+    book = json.loads(data.decode("utf-8-sig"))
     if book["version"] != 1:
         raise ValueError("Unsupported dialogue knowledge version")
     for key, rule in book["rules"].items():

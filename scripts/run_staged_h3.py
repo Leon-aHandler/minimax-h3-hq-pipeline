@@ -42,6 +42,7 @@ def parse_args(argv, cfg):
     parser.add_argument("--recipe", choices=["turbo", "base"], default="turbo")
     parser.add_argument("--denoise", type=float, default=0.35)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--no-knowledge", action="store_true", help="Replay without automatic knowledge direction")
     args = parser.parse_args(argv)
     if args.mid_frame_idx is not None and not args.mid_frame:
         parser.error("--mid-frame-idx requires --mid-frame")
@@ -62,7 +63,7 @@ def _environment(cfg):
     return {str(path.resolve()): sha256(path) for path in files}
 
 
-def prepare(args, cfg):
+def prepare(args, cfg, *, frozen_prompt=None):
     shapes(args.width, args.height, args.frames)
     images = {name: path.resolve(strict=True) for name in ("first", "last", "mid")
               if (path := getattr(args, name + "_frame"))}
@@ -80,12 +81,18 @@ def prepare(args, cfg):
         last_frame_name=names.get("last"), mid_frame_name=names.get("mid"), mid_frame_idx=args.mid_frame_idx,
         recipe=args.recipe, denoise=args.denoise, keep_pass1_mp4=True, audio_guide_name="guide.wav" if pcm else None,
     )
-    plan = preflight(graph, images)
+    root = args.checkpoint_dir
+    saved = root / "preview" / "workflow-api.json"
+    if saved.is_file():
+        # Only reuse the actual conditioning text. Rebuild and verify every node, the original
+        # prompt bytes, image/audio hashes, environment and preview signature as usual.
+        frozen_prompt = json.loads(saved.read_text(encoding="utf-8"))["5"]["inputs"]["prompt"]
+    plan = preflight(graph, images, no_knowledge=args.no_knowledge or args.stage == "resume",
+                     frozen_prompt=frozen_prompt)
     inputs.update({key: meta["sha256"] for key, meta in plan["images"].items()})
     if not args.dry_run or args.stage == "resume" or resolve_repo_path(cfg["extra_model_paths"]).is_file():
         inputs["environment"] = _environment(cfg)
     preview, resume = split_graph(graph, inputs)
-    root = args.checkpoint_dir
     if args.stage == "resume":
         manifest = verify(root, preview, inputs)
         preview, resume = split_graph(graph, inputs, manifest["latent_sha256"])
@@ -184,7 +191,7 @@ def _render(args, cfg, job):
         attempt.mkdir(parents=True)
         write_json(attempt / "gpu-lease.json", record)
         # A queue wait may span a prompt edit or a checkpoint replacement.
-        current = prepare(args, cfg)
+        current = prepare(args, cfg, frozen_prompt=job["preview"]["5"]["inputs"]["prompt"])
         nodes = job[args.stage]
         if current[args.stage] != nodes:
             raise ValueError("Input changed while waiting for GPU")

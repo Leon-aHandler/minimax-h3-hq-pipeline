@@ -90,6 +90,86 @@ def validate_sheet(kb, sheet, engine, *, post=False):
             require(engine in routes, f"No engine-specific check for {engine}")
 
 
+def verify_creation(kb, work):
+    """Check real default prompts against explicit legacy requests and replay the saved plan."""
+    from dialogue_direction import HEADERS
+    from film_lesson import compile_lesson
+    import flow_omni as flow
+    from h3_preflight import preflight
+    from run_two_pass import build_graph
+    from knowledge_creation import spoken
+
+    cases = [
+        ("handoff", "店员用右手把钥匙递给客人。", ["明天再来。"], {"staging.prop", "profiles.natural"}),
+        ("detail", "手部特写，指尖按下按钮。", [], {"camera.insert", "staging.prop"}),
+        ("reply", "两个人在门边交谈。", ["你来吗？", "我留下。"], {"rules.response"}),
+        ("conflict", "固定机位同时要求镜头推近。", [], set()),
+    ]
+    wf = dict(name="知识应用验收", width=720, aspect_ratio="16:9", total_frames=len(cases) * 120, shots=[])
+    for key, scene, lines, _ in cases:
+        wf["shots"].append(dict(id=key, seconds=6, has_dialogue=bool(lines),
+                                prompt=scene + " ".join(f"“{line}”" for line in lines),
+                                edits=[dict(frames=120, **{"in": 0, "out": 5})]))
+    old = flow.compile_plan(wf, ROOT, no_knowledge=True)
+    jobs = flow.compile_plan(wf, ROOT)
+    root = work / "default"
+    flow.prepare(root, wf, jobs)
+    replay = flow.compile_plan(wf, ROOT, previous_plan=flow.read(root / "plan.json"))
+    require(replay == jobs, "Saved Flow plan not preserved")
+    rows = []
+    for key, scene, lines, expected in cases:
+        text = HEADERS[0] + " " + scene + " ".join(
+            f"(S{i}) <d>[Chinese] {line}</d>" for i, line in enumerate(lines, 1)
+        ) + "\n\n" + HEADERS[1] + " Room tone.\n\n" + HEADERS[2] + " None."
+        graph = build_graph(*DIMS, text)
+        disabled = build_graph(*DIMS, "@knowledge false\n" + text)
+        require("knowledge_review" not in preflight(disabled), "Disabled H3 loaded the index")
+        h3_sheet = preflight(graph)["knowledge_review"]
+        after = graph["5"]["inputs"]["prompt"]
+        require(after.partition(HEADERS[1])[2] == text.partition(HEADERS[1])[2], "H3 sound changed")
+        require(preflight(graph)["knowledge_review"] == h3_sheet, "Repeated H3 preflight changed")
+        restored = json.loads(payload(graph))
+        restored["5"]["inputs"]["prompt"] = text
+        require(restored == json.loads(payload(disabled)), "H3 changed more than the prompt")
+        job = jobs[key]
+        require((job["fingerprint"] != old[key]["fingerprint"]) == bool(expected), "Wrong Flow identity")
+        require((root / "prompts" / (key + ".txt")).read_text("utf-8").strip() == job["prompt"],
+                "Saved prompt differs from plan")
+        for engine, before, final, sheet in (
+            ("h3", text, after, h3_sheet),
+            ("flow", old[key]["prompt"], job["prompt"], job["knowledge_review"]),
+        ):
+            changes = sheet["applied"]
+            require(all(i["mode"] == "hybrid" for i in sheet["items"]), "Expected hybrid search")
+            require(expected <= {a["ref"] for a in changes}, f"{engine} {key}: missing {expected}")
+            require(spoken(final, engine) == lines, f"{engine} {key}: dialogue changed")
+            require(bool(changes) == bool(expected) == (before != final), f"{engine} {key}: wrong application")
+            for a in changes:
+                card = kb.get(a["id"])
+                require(card["status"] == "active" and card["revision"] == a["revision"]
+                        and card["source"] == a["source"] and card["level"] >= "K2"
+                        and final.count(a["direction"]) == 1, f"{engine} {key}: ungrounded change")
+            codes = [c["code"] for c in sheet["checks"]]
+            if not expected:
+                require("KB_CAMERA_CONFLICT" in codes, "Contradictory camera request missed")
+            rows.append(dict(engine=engine, shot=key, before=before, after=final, applied=changes, checks=codes))
+
+    files = compile_lesson(json.loads(read("examples/knowledge-brief.json")))
+    review = json.loads(files["review.json"])
+    selected = review["draft"]["evidence"]
+    require(review["draft"]["mode"] == "hybrid" and review["structure"] == "choice", "Brief ranking failed")
+    require(all(kb.get(i["id"])["revision"] == i["revision"] for i in selected), "Stale draft evidence")
+    story_jobs = flow.compile_plan(json.loads(files["flow.json"]), ROOT)
+    for row in review["shots"]:
+        shot = story_jobs[row["id"]]
+        graph = build_graph((576, 1024), (864, 1536), 124, (1, 2), files[row["h3_prompt"]])
+        plan = preflight(graph)
+        require(row["film_review"] == plan["film_review"] == shot["film_review"], "Brief lost direction")
+        require(spoken(graph["5"]["inputs"]["prompt"], "h3") == spoken(shot["prompt"], "flow"),
+                "Brief dialogue did not survive both compilers")
+    return dict(comparisons=rows, replay_equal=True, drafted_shots=len(story_jobs), draft_selections=selected)
+
+
 def verify(work):
     from dialogue_direction import FLOW_LINE, H3_LINE
     from film_kb import KnowledgeBase
@@ -105,8 +185,8 @@ def verify(work):
     require(stats["mode"] == "hybrid" and stats["vectors"] > 0, "Real offline vectors required")
     raw = read("examples/dialogue-h3.txt")
     marked = "@film " + json.dumps(FILM) + "\n" + raw
-    before = build_graph(*DIMS, marked)
-    graph = build_graph(*DIMS, "@knowledge true\n" + marked)
+    before = build_graph(*DIMS, "@knowledge false\n" + marked)
+    graph = build_graph(*DIMS, marked)
     base_plan, plan = preflight(before), preflight(graph)
     require("knowledge_review" not in base_plan, "Unexpected H3 review when disabled")
     require(payload(before) == payload(graph), "H3 serialized graph changed")
@@ -117,8 +197,8 @@ def verify(work):
     require(payload(rainy) == payload(checked), "Rainy baseline graph changed")
 
     wf = dict(json.loads(read("examples/dialogue-flow.json")), film=FILM)
-    old = flow.compile_plan(wf, ROOT)["desk"]
-    enabled = dict(wf, knowledge=True)
+    old = flow.compile_plan(dict(wf, knowledge=False), ROOT)["desk"]
+    enabled = wf
     jobs = flow.compile_plan(enabled, ROOT)
     job = jobs["desk"]
     require("knowledge_review" not in old, "Unexpected Flow review when disabled")
@@ -152,6 +232,7 @@ def verify(work):
         sheets.append(item["knowledge_review"])
     return dict(
         ok=True,
+        creation=verify_creation(kb, work),
         stats=stats,
         graph_equal=True,
         rainy_graph_equal=True,
@@ -188,7 +269,9 @@ def main():
     with args.out.open("x", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2, allow_nan=False)
         f.write("\n")
-    print(f"PASS H3, Flow, post V1/V2. {len(result['expected_refs'])} shared references. {args.out}")
+    print(f"PASS H3, Flow, post V1/V2. {len(result['expected_refs'])} shared references, "
+          f"{len(result['creation']['comparisons'])} prompt comparisons, "
+          f"{result['creation']['drafted_shots']} storyboard shots. {args.out}")
 
 
 if __name__ == "__main__":

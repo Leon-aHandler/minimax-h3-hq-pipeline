@@ -5,6 +5,7 @@ import argparse
 import asyncio
 import csv
 from datetime import datetime
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -33,6 +34,14 @@ OUTPUTS = {
     "28": "pass2-latent-refine-native-av.mp4",
 }
 
+# Match the published prompts by content, including copies under new filenames.
+# Newly authored prompts placed in prompts/ still get the normal defaults.
+FROZEN_PROMPTS = {
+    "59441cb09da76b97631464644a08af9d1f01d9d42d07d028fb1b1cc01d58462d",  # rainy-car-dialogue-v1
+    "a56e5892cfcc958fa82b5bc158c1e03dfd519e51b5a83fdb1682e6c0b7931d9e",  # rainy-car-dialogue-v2-timed
+    "dd6a1c662de04509db33b6f53fd14f58df652dcfe870b2337912d44cb5abbd12",  # silver-wind-jp-cg
+}
+
 
 def write_json(path: Path, data: object):
     temp = path.with_suffix(path.suffix + ".tmp")
@@ -51,11 +60,16 @@ def build_graph(
     pass1_steps: int | None = None,
     pass2_steps: int | None = None,
 ) -> dict[str, dict]:
+    source = prompt_text.removeprefix("\ufeff").replace("\r\n", "\n").strip()
+    source_sha = hashlib.sha256(source.encode("utf-8")).hexdigest()
     prompt_text, request = h3_request(prompt_text)
+    if request is None:
+        request = source_sha not in FROZEN_PROMPTS
     nodes: dict[str, dict] = {}
-    if request is not None and request is not False:
+    if request is not False:
         nodes = LocalGraph()
         nodes.knowledge_request = request
+        nodes.knowledge_source_sha = source_sha
 
     def add(node_id: int, kind: str, title: str, **inputs):
         nodes[str(node_id)] = {"class_type": kind, "inputs": inputs, "_meta": {"title": title}}
@@ -301,6 +315,7 @@ def main():
     parser.add_argument("--pass1-steps", type=int, default=None)
     parser.add_argument("--pass2-steps", type=int, default=None)
     parser.add_argument("--prompt-file", type=Path, default=REPO_ROOT / "prompts" / "rainy-car-dialogue-v1.txt")
+    parser.add_argument("--no-knowledge", action="store_true", help="Replay without automatic knowledge direction")
     parser.add_argument("--recipe", choices=("turbo", "base"), default="turbo")
     parser.add_argument("--port", type=int, default=int(cfg["ports"]["comfyui"]))
     parser.add_argument("--pytorch-attention", action="store_true")
@@ -335,11 +350,13 @@ def main():
     )
 
     try:
-        plan = preflight(nodes)
+        plan = preflight(nodes, no_knowledge=args.no_knowledge)
     except ValueError as exc:
         parser.error(str(exc))
     if args.dry_run:
-        print(json.dumps({"dry_run": True, "nodes": len(nodes), "prompt_file": str(prompt_path), "preflight": plan}, ensure_ascii=False, indent=2))
+        print(json.dumps({"dry_run": True, "nodes": len(nodes), "prompt_file": str(prompt_path),
+                          "final_prompt": nodes["5"]["inputs"]["prompt"], "preflight": plan},
+                         ensure_ascii=False, indent=2))
         return
 
     show_warnings(plan)

@@ -4,7 +4,7 @@
 
 [学习首页](../../movies/projects/AI短剧知识库/README.md) · [分镜卡与来源](../knowledge/film_v2.json) · [共享表演卡](dialogue-integration.md) · [五镜母稿](../examples/film-school-tailor.json) · [EP03 两版实剪](../examples/film-school-ep03/README.md)
 
-两个引擎沿用各自生成流程。共享部分在生成前编译可拍动作，并保留同一份中文审片问题。仅对提供 `film` 的分镜生效。旧工程无需迁移。
+新项目默认[检索、应用与复核](kb-workflow.md)。使用[创作简报](../examples/knowledge-brief.json)可先自动编排节拍、调度和摄影，再导出 H3 与 Flow 分镜。手动填写的 `film` 保留原有选择与中文审片问题。复现未保存计划的旧工程可加 `--no-knowledge`。
 
 ## 红果前三集对照
 
