@@ -21,6 +21,8 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from config_loader import REPO_ROOT, load_config, load_gpu_lease_tools, resolve_repo_path
 from dialogue_direction import h3_prompt
+from film_school import h3_direction
+from kb_workflow import LocalGraph, h3_request
 from h3_preflight import preflight, show_warnings
 from gpu_guard import AlreadyComplete, OutputReceipt, acquire_when_idle, copy_new
 
@@ -49,7 +51,11 @@ def build_graph(
     pass1_steps: int | None = None,
     pass2_steps: int | None = None,
 ) -> dict[str, dict]:
+    prompt_text, request = h3_request(prompt_text)
     nodes: dict[str, dict] = {}
+    if request is not None and request is not False:
+        nodes = LocalGraph()
+        nodes.knowledge_request = request
 
     def add(node_id: int, kind: str, title: str, **inputs):
         nodes[str(node_id)] = {"class_type": kind, "inputs": inputs, "_meta": {"title": title}}
@@ -81,6 +87,7 @@ def build_graph(
         4, "VAELoader", "H3 stereo audio VAE",
         vae_name="minimax_h3_audio_vae_fp32.safetensors",
     )
+    prompt_text, film_sheet = h3_direction(prompt_text)
     prompt_text, listening_sheet = h3_prompt(prompt_text)
     cond = add(
         5, "MiniMaxH3ImageToVideo", "Original text-only T2VA, no input images",
@@ -88,6 +95,8 @@ def build_graph(
         width=pass1_size[0], height=pass1_size[1], length=frames,
         prompt=prompt_text,
     )
+    if film_sheet:
+        nodes["5"]["_meta"]["film_review"] = film_sheet
     if listening_sheet:
         nodes["5"]["_meta"]["performance_review"] = listening_sheet
     guider = add(6, "BasicGuider", "Shared positive conditioning / CFG1", model=model, conditioning=cond)

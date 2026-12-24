@@ -1,5 +1,9 @@
 # MiniMax H3 Local HQ Video Pipeline
 
+[本机影视检索](docs/film-search.md) · [在 H3、Flow 与共享后期查看知识复核单](docs/kb-workflow.md)
+
+[影视制作知识库 V2 · 编剧、红果对照与双引擎预检](docs/film-school-v2.md) · [同片两种开场的实剪](examples/film-school-ep03/README.md)
+
 [对白表演与声音复核](docs/dialogue-direction.md) · [H3 与 Google Flow 共用知识库接入](docs/dialogue-integration.md)
 
 基于 **12GB 消费级显卡（实测 RTX 5070 12GB + 32GB RAM）**、**100% 纯本地离网运行**的 MiniMax H3 高画质原生音画视频生成工作流与工程化编排脚本。

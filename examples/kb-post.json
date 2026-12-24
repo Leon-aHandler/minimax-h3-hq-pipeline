@@ -1,0 +1,15 @@
+{
+  "knowledge": {"query": "剪辑后如何检查字幕、对白和口型同步？", "stage": "post", "purpose": "diagnose"},
+  "aspect_ratio": "16:9",
+  "width": 1280,
+  "fps": 24,
+  "clips": [
+    {
+      "id": "H01", "engine": "h3", "scene_id": "car",
+      "src": "../samples/pass2-latent-refine-native-av.mp4",
+      "in_frame": 0, "out_frame": 124, "fit": "crop",
+      "subs": [[2.3, 5.0, "雨这么大，今晚就别走了，我送你回去。"]]
+    }
+  ],
+  "post": {"audio_profile": "cinema_streaming"}
+}

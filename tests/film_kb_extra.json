@@ -1,0 +1,22 @@
+[
+  {"id":"X001","split":"extra","category":"调度","query":"母亲和女儿拍正反打，一个站着一个坐着，该先看水平朝向还是视线高度？","source":"03-导演与场面调度.md","evidence":["先核对两人看的高度","站着的人低头","坐着的人抬眼"],"source_line":33},
+  {"id":"X002","split":"extra","category":"调度","query":"两个人真的走到了轴线另一边，切一个剪刀特写就能交代换边吗？","source":"03-导演与场面调度.md","evidence":["同框看完走位","过渡镜头重建关系","单拍一把剪刀"],"source_line":34},
+  {"id":"X003","split":"extra","category":"调度","query":"母亲起身、滑凳、女儿入座在同一镜里全走形了，应该从哪个声音切开？","source":"03-导演与场面调度.md","evidence":["先锁机位","凳脚落地声","重复起身"],"source_line":53},
+  {"id":"X004","split":"extra","category":"摄影","query":"过肩镜头想让观众知道是谁在看谁，拍的时候得检查什么？","source":"04-摄影与镜头语言.md","evidence":["借肩线确认对面是谁","主体视线与前镜匹配吗"],"source_line":17},
+  {"id":"X005","split":"extra","category":"摄影","query":"拍柜台两端时不挪机位，只把宽画面中间裁出来，刀柄和纸箱的透视比例会变吗？","source":"04-摄影与镜头语言.md","evidence":["观察点固定","透视比例不因裁切改变"],"source_line":23},
+  {"id":"X006","split":"extra","category":"摄影","query":"竖屏手机上母女左右挤不下，怎么调站位又不弄乱轴线？","source":"04-摄影与镜头语言.md","evidence":["左右放不下时","前后错开半步","核对轴线"],"source_line":25},
+  {"id":"X007","split":"extra","category":"精确参数","query":"《还是第一版吧》A 首剪第六个接点，声音突降修复前后各是多少 dB？","source":"05-工作流与试拍.md","evidence":["23.33","保留吸鼻尾音","8.20"],"source_line":21},
+  {"id":"X008","split":"extra","category":"试拍判断","query":"《剪刀不称斤》五镜练习如果改做工具商单，修补前后怎样保证演示条件相同？","source":"05-工作流与试拍.md","evidence":["proof","同一件工装","同一位穿衣人","同一抬臂动作"],"source_line":47},
+  {"id":"X009","split":"extra","category":"资料溯源","query":"升降镜头的运镜大师笔记是哪个来源编号，具体读哪段时间码？","source":"06-学习来源与验证.md","evidence":["C03","Solo大侠","01:42","03:26"],"source_line":41},
+  {"id":"X010","split":"extra","category":"资料溯源","query":"V2 来源里，皮蛋日记的微电影剧本前期构思教程核对到正文了还是只有目录？","source":"06-学习来源与验证.md","evidence":["S05","视频目录","仅作学习路径"],"source_line":26},
+  {"id":"X011","split":"extra","category":"无答案","query":"《剪刀不称斤》让凳那一镜，凳脚实际向右滑了多少厘米？","abstain":true},
+  {"id":"X012","split":"extra","category":"无答案","query":"裁缝铺同场调色时，橙色工装对应的潘通色号是什么？","abstain":true},
+  {"id":"X013","split":"extra","category":"无答案","query":"五镜练习里的左窗软光，用测光表实测到的照度是多少勒克斯？","abstain":true},
+  {"id":"X014","split":"extra","category":"无答案","query":"《盛夏芬德拉》竖屏拍摄时，人工跟焦用的跟焦器是什么品牌和型号？","abstain":true},
+  {"id":"X015","split":"extra","category":"无答案","query":"《还是第一版吧》EP03 的 B 版在静音盲测里，多少名首看者正确复述了装置规则？","abstain":true},
+  {"id":"X016","split":"extra","category":"无答案","query":"EP03 混剪输出的 4K ProRes 版本，母版文件有多少 GB？","abstain":true},
+  {"id":"X017","split":"extra","category":"无答案","query":"《剪刀不称斤》S04 在 Google Flow 上实际重拍了几次，一共扣了多少积分？","abstain":true},
+  {"id":"X018","split":"extra","category":"无答案","query":"《北往》那场救援戏里，受困者视点的镜头剪进成片的准确起止帧号是多少？","abstain":true},
+  {"id":"X019","split":"extra","category":"无答案","query":"《剪刀不称斤》第三集粤语版的最后一句台词原文是什么？","abstain":true},
+  {"id":"X020","split":"extra","category":"无答案","query":"V2 编剧课程的全程视频看完后，学员期末测验的平均成绩是多少？","abstain":true}
+]

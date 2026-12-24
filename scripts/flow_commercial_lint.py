@@ -25,6 +25,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 from dialogue_direction import flow_shot
+from film_school import flow_direction
 
 
 _HAN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0002fa1f]")
@@ -474,7 +475,10 @@ def compile_flow_prompt(
                 parts.append(clean_tex.rstrip(".") + ".")
 
     # 2. Core shot action / blocking / dialogue prompt
-    shot = flow_shot(shot)
+    if "film" in shot:
+        shot = flow_direction(shot)
+    if "performance" in shot:
+        shot = flow_shot(shot)
     body = str(shot.get("prompt") or "").strip()
     if body:
         parts.append(body)
@@ -931,6 +935,11 @@ def lint_flow_project(
         # A saved plan contains frozen prompts. Do not recompile them against a newer library.
         if isinstance((workflow or {}).get("shots"), list):
             try:
+                shot = flow_direction(shot, workflow.get("film"))
+            except ValueError as exc:
+                issues.append(_issue("FLOW_FILM_INVALID", "ERROR", sid, str(exc),
+                                     "Check the film card, story beat, opening, blocking and camera choices."))
+            try:
                 shot = flow_shot(shot, workflow.get("performance"))
             except ValueError as exc:
                 issues.append(_issue("FLOW_PERFORMANCE_INVALID", "ERROR", sid, str(exc),
@@ -1107,6 +1116,8 @@ def lint_flow_project(
             "motion": motion,
             "estimated_credits": est_c,
         })
+        if shot.get("film_review"):
+            per_shot_metrics[-1]["film_review"] = shot["film_review"]
 
     n_shots = len(shots)
     if n_shots >= 4:

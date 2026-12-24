@@ -1,0 +1,26 @@
+{
+  "name": "裁缝铺开场",
+  "model": "Omni 1.2 Flash",
+  "aspect_ratio": "16:9",
+  "width": 1280,
+  "height": 720,
+  "fps": 24,
+  "total_frames": 144,
+  "style": "Live action. No music or score. No on-screen text, captions, logos or watermarks.",
+  "knowledge": {
+    "query": "开场不靠旁白，怎样拍出母亲舍不得关店？",
+    "stages": ["story", "opening"],
+    "purpose": "create"
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "title": "只留下裁缝剪",
+      "seconds": 6,
+      "has_dialogue": false,
+      "prompt": "One locked medium shot, 50 mm, afternoon light across an old tailor's workshop. A mover on the right carries out the last chair. Behind the bare wooden counter, an older seamstress in a faded indigo apron pulls a closed pair of black-handled tailor's shears to her chest. She holds them close, watching the empty doorway. A chair scrapes against the floor. Soft room tone. No speech.",
+      "check": "第一次看能否说出她留下了什么？",
+      "edits": [{"in": 0, "out": 6, "frames": 144}]
+    }
+  ]
+}

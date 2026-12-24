@@ -1,0 +1,95 @@
+{
+  "aspect_ratio": "16:9",
+  "width": 1280,
+  "fps": 24,
+  "clips": [
+    {
+      "id": "H01",
+      "engine": "h3",
+      "scene_id": "car_rain",
+      "is_hero": true,
+      "src": "../samples/pass2-latent-refine-native-av.mp4",
+      "in_frame": 0,
+      "out_frame": 124,
+      "fit": "crop",
+      "subs": [
+        [2.20, 5.05, "雨这么大，今晚就别走了，我送你回去。"]
+      ],
+      "pan": 0.0,
+      "reverb_preset": "car_interior",
+      "reverb_wet": 0.06
+    }
+  ],
+  "post": {
+    "optical_preset": "kodak2383_restrained",
+    "color_match": "auto",
+    "audio_profile": "cinema_streaming",
+    "room_tone": "auto",
+    "subtitle_style": "commercial_sans"
+  },
+  "v2": {
+    "match": {
+      "enabled": true,
+      "hero_policy": "median",
+      "strength": 0.85,
+      "match_texture": true
+    },
+    "faces": {
+      "enabled": true,
+      "max_exposure_gain_up": 1.14,
+      "max_exposure_gain_down": 0.88
+    },
+    "temporal": {
+      "enabled": true,
+      "deflicker": true,
+      "denoise": true,
+      "stabilize": true,
+      "max_crop_ratio": 0.06
+    },
+    "captions": {
+      "mode": "align",
+      "whisper_model": "small",
+      "use_sensevoice": true,
+      "use_whisper": true,
+      "generate_missing": true
+    },
+    "rhythm": {
+      "mode": "suggest",
+      "pacing": "dialogue"
+    },
+    "masks": {
+      "enabled": true
+    },
+    "audio": {
+      "enabled": true,
+      "denoise": true,
+      "deess": true,
+      "dialogue_consistency": true,
+      "hdemucs": false,
+      "dereverb": false
+    },
+    "graphics": {
+      "enabled": true,
+      "template": "editorial_clean",
+      "keywords": ["雨这么大", "送你回去"],
+      "corner_badge": {
+        "text": "H3 × FLOW V2",
+        "position": "top_left"
+      }
+    },
+    "cover": {
+      "enabled": true,
+      "title": "雨夜归途",
+      "subtitle": "共享智能后期 V2 示例",
+      "badge": "DIRECTORS CUT"
+    },
+    "variants": [
+      {
+        "name": "vertical",
+        "aspect_ratio": "9:16",
+        "width": 720,
+        "subtitle_style": "douyin_safe_9x16"
+      }
+    ]
+  }
+}

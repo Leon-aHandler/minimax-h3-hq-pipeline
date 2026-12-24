@@ -1,0 +1,34 @@
+{
+  "schema": "film-kb/v2",
+  "cards": [
+    {
+      "id": "H3-RAIN-AV-20261206",
+      "title": "雨夜车内首次认可的写实近景对白",
+      "stage": "production",
+      "engine": "h3",
+      "level": "K4",
+      "version": "2026-12-06.1",
+      "status": "active",
+      "text": "首拍的车窗背景稳定，人物说完后有明确的收唇反应。比较画质时可参照这版面部细节、窗外光线和原生音画。首句起声偏晚，不能直接当作对白节奏模板。",
+      "tags": ["雨夜车内", "写实", "对白", "用户认可", "标杆"],
+      "conditions": "单人写实近景，H3 原生 T2VA，首拍二采。",
+      "exclude": "不能外推到多角色、首尾帧或不同引擎。",
+      "evidence": ["agent.md", "samples/pass2-latent-refine-native-av.mp4", "docs/benchmark-2026-12-06.md"],
+      "approval": "agent.md 首次高质量验收作品记录，2026-12-06 用户认可首拍成片。",
+      "verification": "基线成片 SHA-256 9ad40b8f3dd756af1e7a129d8646b3279ecb2d1b4d06e684ec7b3f65270c6bad"
+    },
+    {
+      "id": "PIH3-INNER-VOICE-20261201-4",
+      "title": "反例 · 心声镜头中人物嘴唇跟读",
+      "stage": "acting",
+      "engine": "h3",
+      "level": "K3",
+      "status": "failed",
+      "version": "2026-12-01.1",
+      "text": "第三方 pi-H3 四步试验里，演员在应当闭口听心声时出现可见的说话动作。复核时可静音单看嘴唇和下颌，再与画外声起音对齐。这个结论只适用于该次试验。",
+      "tags": ["心声", "开口", "失败案例", "口型", "避坑"],
+      "evidence": ["03-本地生成/pi-H3本机试验-2026-12-01.md"],
+      "verification": "试验记录逐帧复审，约 1.13–1.79 秒开口，2.17–3.29 秒再次圆唇和张口。"
+    }
+  ]
+}

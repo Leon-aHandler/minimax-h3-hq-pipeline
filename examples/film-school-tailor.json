@@ -1,0 +1,125 @@
+{
+  "name": "剪刀不称斤",
+  "structure": "choice",
+  "story": {
+    "goal": "关店清货，母亲只想留住用了三十年的剪刀。",
+    "obstacle": "女儿偏在这时拿来第一单改衣生意，缝错的工装袖口等着返工。",
+    "cost": "继续装箱就得让女儿独自退单。接下这堂课，母亲得让出工作凳，把动手的机会交给新手。",
+    "payoff": "母亲把凳子让给女儿，自己只指错针。剪刀留在台上，两人从清店变成开课。",
+    "next_question": "明早工人来取衣，女儿能自己把这只袖口改好吗？"
+  },
+  "setting": "Live action, vertical 9:16. A worn oak counter in an old Chinese tailor shop being packed away. Mother, 56, grey bun and indigo cotton apron, stays to screen left. Daughter, 28, short dark bob and cream shirt, stays to screen right. Soft afternoon light from the left window. Black tailor shears rest flat and closed on the left of the counter.",
+  "ambience": "Quiet room tone, faint street sounds through the window.",
+  "voices": {
+    "Mother": "low, unhurried, matter of fact",
+    "Daughter": "lighter, direct, a little short of breath"
+  },
+  "look_bible": {
+    "optical_profile": {
+      "delivery_aspect_ratio": "9:16",
+      "lens_family": "spherical",
+      "focal_lengths_mm": [35, 50, 85]
+    },
+    "lighting_rules": {
+      "motivated_sources": ["Soft afternoon light through the left window"],
+      "negative_fill_policy": "Keep the right wall in natural shade."
+    },
+    "color_script": [
+      {"shot_ids": ["S01"], "dominant_60": "worn oak", "secondary_30": "indigo", "accent_10": "black steel"},
+      {"shot_ids": ["S02", "S03", "S04", "S05"], "dominant_60": "worn oak", "secondary_30": "indigo", "accent_10": "workwear orange"}
+    ]
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "title": "剪刀留下",
+      "framing": "Locked 35mm. A half-packed carton sits at the right edge. Behind Mother, bare thread racks. The handles of the shears are within reach between them.",
+      "film": {
+        "beat": "want",
+        "opening": "friction",
+        "staging": "opposed",
+        "camera": "pair",
+        "benchmark": "family",
+        "action": "Mother covers the handles with her palm just as Daughter reaches from the box."
+      },
+      "speech": {
+        "speaker": "Mother",
+        "line": "桌椅论斤，这把剪刀不卖。",
+        "aim": "stop her from packing the shears",
+        "stress": "不卖"
+      },
+      "sound": "A cardboard flap brushes the counter.",
+      "check": "静音看第一秒，能否看清右手伸向剪刀、母亲从左边拦下？刀刃始终合拢。"
+    },
+    {
+      "id": "S02",
+      "title": "有只袖口没收好",
+      "edit_frames": 60,
+      "framing": "Locked 85mm on the counter. Only hands and fabric in frame. The black handles remain at the left edge. An uneven white seam puckers the orange cuff.",
+      "film": {
+        "beat": "block",
+        "staging": "prop",
+        "camera": "insert",
+        "benchmark": "order",
+        "action": "Daughter lays an orange work jacket on the counter from the right, the puckered cuff facing Mother."
+      },
+      "sound": "Heavy cotton lands on wood.",
+      "check": "橙袖从右入画，白线皱成一团。观众能看出有问题，暂时看不全针脚走向。"
+    },
+    {
+      "id": "S03",
+      "title": "第一单",
+      "framing": "Locked 50mm on Daughter looking left toward Mother off screen. The orange cuff is just below her hands. A loose white thread clings to her thumb.",
+      "film": {
+        "beat": "clue",
+        "staging": "listen",
+        "camera": "medium",
+        "benchmark": "vertical",
+        "action": "Daughter looks up from the cuff to meet her mother's gaze and waits for permission."
+      },
+      "speech": {
+        "speaker": "Daughter",
+        "line": "妈，我接的第一单。你教我补。",
+        "aim": "ask her to teach me instead of taking over",
+        "stress": "教"
+      },
+      "sound": "A small inhale before the request.",
+      "check": "说到教时，女儿朝画左看。她的手还留在袖口上，观众能否看出她想亲自学？"
+    },
+    {
+      "id": "S04",
+      "title": "让凳",
+      "edit_frames": 108,
+      "framing": "Locked 35mm, low enough to include the wooden work stool beneath Mother. Daughter stands on the right beside the orange sleeve. The carton remains open.",
+      "film": {
+        "beat": "choose",
+        "staging": "handover",
+        "camera": "pair",
+        "benchmark": "family",
+        "action": "Mother rises to the left and slides her stool toward Daughter, who sits only after Mother steps clear."
+      },
+      "sound": "Wooden stool legs scrape once, then stop.",
+      "check": "母亲先起身，凳子才滑向右边。静音能看出她放弃自己代做、把位置留给女儿吗？"
+    },
+    {
+      "id": "S05",
+      "title": "第一课",
+      "framing": "Locked 50mm over Daughter's right shoulder toward Mother on the left. Keep Mother's mouth and the orange cuff visible. A white seam runs straight across the entire cuff opening.",
+      "film": {
+        "beat": "payoff",
+        "staging": "prop",
+        "camera": "ots",
+        "benchmark": "order",
+        "action": "Mother points at the white stitches sealing the cuff shut, leaving the jacket in Daughter's hands."
+      },
+      "speech": {
+        "speaker": "Mother",
+        "line": "先拆。你把袖口缝死了。",
+        "aim": "show her where to start without doing it for her",
+        "stress": "先拆"
+      },
+      "sound": "A fingertip taps the fabric once.",
+      "check": "末镜能否认出第二镜的白线，明白袖口为何穿不过手？母亲只指出错误，没有替女儿拆线。"
+    }
+  ]
+}

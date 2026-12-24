@@ -1088,6 +1088,7 @@ def mix_commercial_audio(
         norm_clips.append({
             "index": idx,
             "id": clip_id,
+            "scene_id": str(raw_clip.get("scene_id") or "SC01"),
             "src_path": src_path,
             "src_dur": src_dur,
             "in_s": in_s,
@@ -1103,6 +1104,11 @@ def mix_commercial_audio(
             "xf_ms": xf_ms,
             "has_subs": bool(raw_clip.get("subs")),
             "has_dialogue": raw_clip.get("has_dialogue"),
+            "pan": float(raw_clip.get("pan", 0.0) or 0.0),
+            "reverb_preset": str(raw_clip.get("reverb_preset", "none") or "none"),
+            "reverb_wet": float(raw_clip.get("reverb_wet", 0.0) or 0.0),
+            "hdemucs": bool(raw_clip.get("hdemucs", False)),
+            "dereverb": bool(raw_clip.get("dereverb", False)),
         })
 
     total_frames = int(post_cfg.get("total_frames") or cursor_frames)
@@ -1115,6 +1121,29 @@ def mix_commercial_audio(
     per_clip_lufs: list[dict[str, Any]] = []
     raw_clip_beds: list[np.ndarray] = []
     placed_dialogue_meta: list[dict[str, Any]] = []
+    v2_audio_cfg = post_cfg.get("v2_audio") if isinstance(post_cfg.get("v2_audio"), dict) else None
+    v2_audio_enabled = bool(v2_audio_cfg and v2_audio_cfg.get("enabled", True))
+    v2_audio_mod = None
+    v2_scene_targets: dict[str, dict[str, float]] = {}
+    v2_clip_audio_reports: list[dict[str, Any]] = []
+    v2_ambience_report: dict[str, Any] | None = None
+    if v2_audio_enabled:
+        import post_v2_audio as _v2_audio_mod
+        v2_audio_mod = _v2_audio_mod
+        # Lightweight scene vocal baseline pass for cross-shot dialogue spectral matching
+        pre_metrics = []
+        for idx_m, cm in enumerate(norm_clips):
+            if cm["muted"]:
+                pre_metrics.append({"index": idx_m, "scene_id": cm["scene_id"], "muted": True})
+                continue
+            seg_raw = _decode_audio_f64(ffmpeg_bin, cm["src_path"], start_s=cm["in_s"], end_s=cm["out_s"], speed=cm["speed"])
+            pre_metrics.append({
+                "index": idx_m,
+                "scene_id": cm["scene_id"],
+                "muted": False,
+                "metrics_before": v2_audio_mod.analyze_dialogue_audio_metrics(seg_raw),
+            })
+        v2_scene_targets = v2_audio_mod.compute_scene_dialogue_eq_targets(pre_metrics)
 
     with TemporaryDirectory(prefix="flow-audio-") as tmp_str:
         tmp_dir = Path(tmp_str)
@@ -1213,6 +1242,15 @@ def mix_commercial_audio(
             priming_info = {"lead_repaired_ms": 0.0, "tail_repaired_ms": 0.0}
             if post_cfg.get("repair_aac_priming", True) is not False:
                 cleaned, priming_info = _repair_aac_priming_edges(cleaned)
+
+            if v2_audio_mod is not None and v2_audio_cfg is not None:
+                cleaned, v2_clip_rep = v2_audio_mod.enhance_clip_dialogue_v2(
+                    cleaned,
+                    clip_meta=c,
+                    scene_vocal_target=v2_scene_targets.get(c["scene_id"]),
+                    v2_audio_cfg=v2_audio_cfg,
+                )
+                v2_clip_audio_reports.append({"index": idx, "id": c["id"], "scene_id": c["scene_id"], **v2_clip_rep})
 
             core_clean = cleaned[actual_pre_for_trim:actual_pre_for_trim + v_len_smp]
             clean_stats = _measure_array_loudness(
@@ -1467,6 +1505,16 @@ def mix_commercial_audio(
                 "measured_rms_db": round(_rms_db(a3_roomtone), 2),
             }
 
+        if v2_audio_mod is not None and v2_audio_cfg is not None:
+            scene_cuts = [
+                norm_clips[i]["tl_in_frames"]
+                for i in range(1, len(norm_clips))
+                if norm_clips[i]["scene_id"] != norm_clips[i - 1]["scene_id"]
+            ]
+            a3_roomtone, v2_ambience_report = v2_audio_mod.smooth_ambience_seams(
+                a3_roomtone, scene_cuts, fps=fps
+            )
+
         # 5. Build A4_music.wav (BGM + 2.4 kHz -2.5 dB speech carve + 50 ms lookahead ducking + audio_vacuum)
         bgm_cfg = post_cfg.get("bgm")
         a4_music = np.zeros((total_samples, 2), dtype=np.float64)
@@ -1714,6 +1762,21 @@ def mix_commercial_audio(
         "mastering": mastering,
         "ebur128": mastering["ebur128"],
         "audio_events": audio_events,
+        **(
+            {
+                "v2_audio": {
+                    "enabled": True,
+                    "samples_per_frame": SAMPLE_RATE // fps,
+                    "total_samples": total_samples,
+                    "exact_frame_sample_match": total_samples == total_frames * (SAMPLE_RATE // fps),
+                    "scene_vocal_targets": v2_scene_targets,
+                    "clips": v2_clip_audio_reports,
+                    "ambience_seams": v2_ambience_report,
+                }
+            }
+            if v2_audio_enabled
+            else {}
+        ),
     }
 
 

@@ -1,0 +1,138 @@
+{
+  "name": "别裁右边",
+  "structure": "subtext",
+  "story": {
+    "goal": "女顾客想把旧合影加洗两张，自己和母亲各留一张。她最在意照片最右边那一小块。",
+    "obstacle": "店员想把母女俩放在正中，试着用白纸框遮住右边玻璃里的一点杂影。",
+    "cost": "顺着店员的裁法，拍照的人就出了画。想让他留下，她得开口解释自己为什么一直护着那个角。",
+    "payoff": "店员把白纸框退到照片外。母女和玻璃里举着相机的父亲都留在框里，顾客终于松开了按着纸框的手指。",
+    "next_question": "把第二张送到母亲手上，她会先看见自己，还是先认出那条红围巾？"
+  },
+  "setting": "Live action, vertical 9:16. At a small photo shop counter, Clerk, a young man in a slate cotton shirt, stands on the left beside Customer, a woman in her thirties in a cream sweater, on the right. Soft light from the left window. One old horizontal matte print stays flat on a pale backing sheet, upright to them both. Two loose white L-shaped paper masks preview the crop. Only the paper masks move. The print stays intact and unchanged.",
+  "ambience": "Quiet room tone and a distant street hum.",
+  "voices": {
+    "Clerk": "young male voice, courteous and practical, easy pace",
+    "Customer": "adult female voice, low and clear, speaking to someone beside her"
+  },
+  "look_bible": {
+    "optical_profile": {
+      "delivery_aspect_ratio": "9:16",
+      "lens_family": "spherical",
+      "focal_lengths_mm": [35, 50, 85]
+    },
+    "lighting_rules": {
+      "motivated_sources": ["Soft daylight from a high window to the left"],
+      "negative_fill_policy": "Keep the right wall in shade and the matte print free of surface glare."
+    },
+    "color_script": [
+      {"shot_ids": ["S01", "S02", "S03", "S04", "S05", "S06"], "dominant_60": "warm ivory", "secondary_30": "slate blue", "accent_10": "faded red confined to the old print"}
+    ]
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "title": "两张",
+      "framing": "Locked 35mm from behind the pair at a slight angle, both profiles and the counter visible. The old print shows two women outside a shop window. A sliver of red at its far right sits beside the lower-right paper mask. The upper-left mask stays outside the print.",
+      "film": {
+        "beat": "want",
+        "opening": "protect",
+        "staging": "prop",
+        "camera": "pair",
+        "benchmark": "vertical",
+        "action": "Customer keeps one fingertip beside the tiny red sliver while Clerk studies the two women in the middle."
+      },
+      "speech": {
+        "speaker": "Customer",
+        "line": "这张合影，给我洗两张。",
+        "aim": "place an ordinary order while guarding the edge",
+        "stress": "两张"
+      },
+      "sound": "A sweater cuff brushes the counter.",
+      "check": "第一眼能看到顾客护着右角吗？选用同一张已获授权的实拍合照，原片右缘必须本来就能辨认红围巾和相机。全片禁用镜像翻转。"
+    },
+    {
+      "id": "S02",
+      "title": "顺手去掉",
+      "framing": "Locked 50mm over Customer's soft right shoulder toward Clerk on the left. Keep his profile and the long bottom tab of the lower-right paper mask visible. Customer's fingertip rests on the backing just outside the print.",
+      "film": {
+        "beat": "offer",
+        "staging": "prop",
+        "camera": "ots",
+        "benchmark": "order",
+        "action": "Clerk slides the lower-right mask a finger width left by its bottom tab until its vertical strip covers the red sliver."
+      },
+      "sound": "A short dry slide of paper.",
+      "check": "店员是好意征求意见。只移动右下那片白纸，遮住红色即可。原照和左上框不动，画面里没有剪刀、电脑或裁切后的新照片。"
+    },
+    {
+      "id": "S03",
+      "title": "就那一点",
+      "framing": "Locked 50mm on Customer at screen right, facing slightly left. Keep her hand in the lower frame. The right strip still covers the red detail.",
+      "film": {
+        "beat": "dodge",
+        "staging": "listen",
+        "camera": "medium",
+        "benchmark": "vertical",
+        "action": "As the paper stops, Customer looks down and pins the white corner with one fingertip, keeping her eyes on it as she speaks."
+      },
+      "speech": {
+        "speaker": "Customer",
+        "line": "那一点儿，也给我洗出来吧。",
+        "aim": "ask him to keep the edge without explaining why",
+        "stress": "也"
+      },
+      "sound": "A small intake of breath before the request.",
+      "check": "指尖从衬纸落到白框上。她能否把一句普通的加洗要求说得让店员愿意再看一眼？此时不解释红色是什么。"
+    },
+    {
+      "id": "S04",
+      "title": "玻璃里的相机",
+      "edit_frames": 84,
+      "framing": "Locked 85mm from Clerk's eye position, looking down at the right side of the same matte print. Inside the old photograph, the shop window beside the two women already reflects a man in a red scarf holding a camera to his eye. This is fixed printed detail under the paper strip.",
+      "film": {
+        "beat": "clue",
+        "staging": "reveal",
+        "camera": "pov",
+        "benchmark": "viewpoint",
+        "action": "In the first second Customer slides the white corner right to the edge of the print, uncovering the scarf and camera together, then holds still."
+      },
+      "sound": "A soft paper rasp, then room tone.",
+      "check": "建议固定机位实拍同一张授权底片的纸样，只挪纸框。让观众先看清围巾、相机和举机的手，至少停两秒。反光属于旧照里的橱窗，不是相纸表面的倒影，不补脸、不添人。"
+    },
+    {
+      "id": "S05",
+      "title": "拍照的人",
+      "framing": "Repeat the locked 50mm framing of Customer on the right with her hand at the bottom of the frame. Her gaze is lowered toward the print. Clerk remains just outside the left edge. The paper masks stay still.",
+      "film": {
+        "beat": "admit",
+        "staging": "listen",
+        "camera": "medium",
+        "benchmark": "family",
+        "action": "Customer glances up at Clerk after naming her father, then looks back down for the last three syllables."
+      },
+      "speech": {
+        "speaker": "Customer",
+        "line": "那是我爸。他拍的。",
+        "aim": "tell him who belongs in the frame and let him understand the rest",
+        "stress": "他"
+      },
+      "sound": "A little breath between the two thoughts.",
+      "check": "先让观众认出有人举着相机，再听到父亲的身份。两句话之间的抬眼像在等对方明白吗？不加旁白、哭腔或身世解释。"
+    },
+    {
+      "id": "S06",
+      "title": "这一张，三个人",
+      "edit_frames": 96,
+      "framing": "Locked 50mm down between their shoulders, print upright and filling the width. The same two women and the small red-scarfed photographer reflected at the far right are visible together. The upper-left mask is already clear of the print. Pale backing extends above and below.",
+      "film": {
+        "beat": "payoff",
+        "staging": "sharedlook",
+        "camera": "insert",
+        "benchmark": "family",
+        "action": "Clerk rests a finger on the bottom tab. Customer releases the corner. He draws the lower-right mask out onto the white margin. Both hands clear the print for the last two seconds."
+      },
+      "sound": "One last soft paper slide. Let the room go quiet.",
+      "check": "店员碰到纸框下沿，顾客才松手。两片纸框都退到原照外，上下看得见留白。停足两秒让母女与右缘的拍照人同框，核对围巾、相机与窗框的相对位置和第四镜一致。"
+    }
+  ]
+}

@@ -75,7 +75,16 @@ BT709_ENCODE_ARGS: list[str] = (
 
 SUPPORTED_ASPECTS = ("9:16", "16:9", "2.39:1", "4:5", "1:1")
 SUPPORTED_SUBTITLE_STYLES = ("legacy", "douyin_safe_9x16", "cinema_serif", "commercial_sans")
-SUPPORTED_TRANSITIONS = ("cut", "dissolve", "dip_to_black", "fade_in")
+XFADE_TRANSITION_MAP = {
+    "dissolve": "fade",
+    "dip_to_black": "fadeblack",
+    "fadewhite": "fadewhite",
+    "wipeleft": "wipeleft",
+    "wiperight": "wiperight",
+    "smoothleft": "smoothleft",
+    "smoothright": "smoothright",
+}
+SUPPORTED_TRANSITIONS = ("cut", "fade_in", *XFADE_TRANSITION_MAP.keys())
 
 STYLE = """[Script Info]
 ScriptType: v4.00+
@@ -500,7 +509,7 @@ def _parse_transition_in(raw: Any, clip_idx: int) -> dict[str, Any]:
     if t_type == "cut":
         return {"type": "cut", "frames": 0}
     require(type(t_frames) is int and t_frames > 0, f"Transition frames must be positive on clip {clip_idx + 1}")
-    if t_type in ("dissolve", "dip_to_black"):
+    if t_type in XFADE_TRANSITION_MAP:
         require(clip_idx > 0, f"{t_type} transition_in is only valid on clip index >= 2")
     return {"type": t_type, "frames": t_frames}
 
@@ -837,7 +846,7 @@ def build_edit_plan(
     xfade_overlaps = 0
     for i, c in enumerate(clips):
         tr = _parse_transition_in(c.get("transition_in"), i)
-        if tr["type"] in ("dissolve", "dip_to_black"):
+        if tr["type"] in XFADE_TRANSITION_MAP:
             prev_f = clips[i - 1]["frames"]
             require(0 < tr["frames"] < min(prev_f, c["frames"]),
                     f"Clip {i + 1} transition overlap {tr['frames']} must be < min({prev_f}, {c['frames']})")
@@ -944,7 +953,7 @@ def build_edit_plan(
             v_meta = metadata[actual_v_path][0]
 
         tr_in = transitions[i]
-        overlap_f = tr_in["frames"] if tr_in["type"] in ("dissolve", "dip_to_black") else 0
+        overlap_f = tr_in["frames"] if tr_in["type"] in XFADE_TRANSITION_MAP else 0
         clip_tl_in = offset - overlap_f
 
         speed = (y - x) * FPS / n
@@ -1045,7 +1054,7 @@ def build_edit_plan(
                 "note": f"Scene {scene_id} start",
             })
             prev_scene_id = scene_id
-        if tr_in["type"] in ("dissolve", "dip_to_black"):
+        if tr_in["type"] in XFADE_TRANSITION_MAP:
             markers.append({
                 "frame": clip_tl_in,
                 "name": f"Transition: {tr_in['type']}",
@@ -1101,7 +1110,7 @@ def build_edit_plan(
         input_idx += 1
 
     # Assemble video timeline: fast single concat when all cuts, else batched concat + xfade
-    has_xfade = any(tr["type"] in ("dissolve", "dip_to_black") for _, _, tr in video_nodes)
+    has_xfade = any(tr["type"] in XFADE_TRANSITION_MAP for _, _, tr in video_nodes)
     if not has_xfade:
         graph.append(
             "".join(f"[{pad}]" for pad, _, _ in video_nodes)
@@ -1113,10 +1122,10 @@ def build_edit_plan(
         idx_v = 1
         while idx_v < len(video_nodes):
             # Batch consecutive hard cuts into one concat
-            if video_nodes[idx_v][2]["type"] not in ("dissolve", "dip_to_black"):
+            if video_nodes[idx_v][2]["type"] not in XFADE_TRANSITION_MAP:
                 batch = [cur_pad]
                 batch_len = cur_len
-                while idx_v < len(video_nodes) and video_nodes[idx_v][2]["type"] not in ("dissolve", "dip_to_black"):
+                while idx_v < len(video_nodes) and video_nodes[idx_v][2]["type"] not in XFADE_TRANSITION_MAP:
                     p, ln, _ = video_nodes[idx_v]
                     batch.append(p)
                     batch_len += ln
@@ -1131,7 +1140,7 @@ def build_edit_plan(
             else:
                 p, ln, tr = video_nodes[idx_v]
                 ov = tr["frames"]
-                xf_name = "fade" if tr["type"] == "dissolve" else "fadeblack"
+                xf_name = XFADE_TRANSITION_MAP[tr["type"]]
                 offset_s = (cur_len - ov) / FPS
                 dur_s = ov / FPS
                 next_pad = f"v_xf_{step}"
@@ -1182,6 +1191,33 @@ def build_edit_plan(
     else:
         final_v_pad = "v_assembled"
 
+    # Optional V2 shared non-subtitle graphic overlays (corner badge / intro lower-third)
+    # Applied BEFORE split=2[clean][sub] so clean and burned masters share identical graphics.
+    shared_overlays = list(eff_post.get("shared_overlays") or [])
+    if shared_overlays:
+        graph.append(f"[{final_v_pad}]settb=1/{FPS},setpts=N[v_pre_ov]")
+        final_v_pad = "v_pre_ov"
+    for ov_i, ov in enumerate(shared_overlays):
+        ov_path = Path(str(ov["path"]))
+        if not ov_path.is_absolute():
+            ov_path = (base / ov_path).resolve(strict=True)
+        ov_idx = input_idx
+        # Single-frame RGBA PNG input (no -loop 1) + overlay repeatlast=1 terminates cleanly at exact final_total frames
+        inputs += ["-protocol_whitelist", "file", "-i", str(ov_path)]
+        input_idx += 1
+        start_s = float(ov.get("start_s", 0.0) or 0.0)
+        end_s = ov.get("end_s")
+        enable_opt = f":enable='between(t,{start_s:.4f},{float(end_s):.4f})'" if end_s is not None else (
+            f":enable='gte(t,{start_s:.4f})'" if start_s > 1e-4 else ""
+        )
+        next_ov_pad = f"v_ov_{ov_i}"
+        graph.append(
+            f"[{final_v_pad}][{ov_idx}:v:0]overlay=0:0:eof_action=repeat{enable_opt},"
+            "format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv"
+            f"[{next_ov_pad}]"
+        )
+        final_v_pad = next_ov_pad
+
     graph.append(f"[{final_v_pad}]settb=1/{FPS},setpts=N,split=2[clean][sub]")
     graph.append("[sub]ass=lines.ass[burn]")
 
@@ -1214,27 +1250,33 @@ def build_edit_plan(
             f"atrim=end_sample={final_total * RATE // FPS},asetpts=N/SR/TB,asplit=2[ac][ab]"
         )
 
-    srt, ass = captions(
-        cues,
-        final_total,
-        style=sub_style,
-        aspect_ratio=ar,
-        letterbox_bar_px=letterbox_bar_px,
-        out_height=h,
-        font_override=eff_post.get("subtitle_font"),
-    )
+    custom_caps = eff_post.get("custom_captions")
+    if isinstance(custom_caps, dict) and "srt" in custom_caps and "ass" in custom_caps:
+        srt = str(custom_caps["srt"])
+        ass = str(custom_caps["ass"])
+        subtitles_ir = list(custom_caps.get("subtitles") or [])
+    else:
+        srt, ass = captions(
+            cues,
+            final_total,
+            style=sub_style,
+            aspect_ratio=ar,
+            letterbox_bar_px=letterbox_bar_px,
+            out_height=h,
+            font_override=eff_post.get("subtitle_font"),
+        )
 
-    sorted_cues = sorted(cues, key=lambda x: (x[0], x[1]))
-    subtitles_ir = [
-        {
-            "index": idx,
-            "start_s": round(a / FPS, 4),
-            "end_s": round(b / FPS, 4),
-            "text": line.replace("\r", "").strip(),
-            "speaker": str(spk or ""),
-        }
-        for idx, (a, b, line, spk) in enumerate(sorted_cues, 1)
-    ]
+        sorted_cues = sorted(cues, key=lambda x: (x[0], x[1]))
+        subtitles_ir = [
+            {
+                "index": idx,
+                "start_s": round(a / FPS, 4),
+                "end_s": round(b / FPS, 4),
+                "text": line.replace("\r", "").strip(),
+                "speaker": str(spk or ""),
+            }
+            for idx, (a, b, line, spk) in enumerate(sorted_cues, 1)
+        ]
 
     return {
         "width": w,
@@ -1369,11 +1411,11 @@ def _build_edit_ir(
     for pos, c in enumerate(recs):
         lufs_row = lufs_by_idx.get(c["index"] + audio_idx_offset, {})
         tr_in = c["transition_in"]
-        ov_in = tr_in["frames"] if tr_in["type"] in ("dissolve", "dip_to_black") else 0
+        ov_in = tr_in["frames"] if tr_in["type"] in XFADE_TRANSITION_MAP else 0
         ov_out = 0
         if pos + 1 < len(recs):
             tr_next = recs[pos + 1]["transition_in"]
-            if tr_next["type"] in ("dissolve", "dip_to_black"):
+            if tr_next["type"] in XFADE_TRANSITION_MAP:
                 ov_out = tr_next["frames"]
 
         head_trim = ov_in - (ov_in // 2)  # matches prev clip's tail_trim = ov_in // 2
@@ -1478,6 +1520,7 @@ def _build_edit_ir(
         "audio_events": audio_events,
         "subtitles": plan_res["subtitles"],
         "markers": plan_res["markers"],
+        **({"v2_audio": audio_report["v2_audio"]} if audio_report and audio_report.get("v2_audio") else {}),
     }
 
 
@@ -1678,8 +1721,10 @@ def conform(
                     "mute": True,
                 })
             for r in pre_plan["clip_records"]:
+                raw_c = edl["clips"][r["index"]]
                 audio_clips.append({
                     "id": r["id"],
+                    "scene_id": r["scene_id"],
                     "src": r["audio_source_path"],
                     "in": r["in_s"],
                     "out": r["out_s"],
@@ -1693,6 +1738,11 @@ def conform(
                     "subs": r["subs"],
                     "has_dialogue": r["has_dialogue"],
                     "source_duration_s": r["source_duration_s"],
+                    "pan": raw_c.get("pan", 0.0),
+                    "reverb_preset": raw_c.get("reverb_preset", "none"),
+                    "reverb_wet": raw_c.get("reverb_wet", 0.0),
+                    "hdemucs": raw_c.get("hdemucs", False),
+                    "dereverb": raw_c.get("dereverb", False),
                 })
             if end_frames > 0 and end_stage_mp4 is not None:
                 audio_clips.append({

@@ -1,0 +1,134 @@
+{
+  "name": "别裁右边 EP03 · 等我十秒",
+  "structure": "serial",
+  "story": {
+    "goal": "母亲要一张女儿也在里面的新合影。",
+    "obstacle": "女儿已经习惯给别人拍，镜头前只剩母亲一个人。母亲不肯朝镜头坐好。",
+    "cost": "女儿得放下手机，放弃自己可以随时修正构图的位置。",
+    "payoff": "女儿开定时，走进母亲留的空位。母女共同握住旧围巾，快门响起。",
+    "next_question": "本段闭合。片尾对看旧照边缘与新照空位，只验证观众是否看懂拍照的人回到了画内。"
+  },
+  "setting": "Live action vertical 9:16. In the same modest family sitting room, Mother is a silver-haired woman in a slate blue cardigan at screen left. Daughter, the customer in a cream sweater in her thirties, stays to the right. Soft window daylight from the left. The old matte print shows both women and the tiny reflection of a red-scarfed photographer at the extreme right. An ivory bench faces a low table. Mother sits on the left, holding the folded red wool scarf across her lap. The seat at her right is empty at first. A stand for a dark phone faces the bench from the table. The print lies flat beside the stand.",
+  "ambience": "Quiet room tone and a distant street hum.",
+  "voices": {
+    "Mother": "older female voice, gentle, unhurried, dry humor",
+    "Daughter": "adult female voice, low and clear, speaking to someone beside her"
+  },
+  "look_bible": {
+    "optical_profile": {
+      "delivery_aspect_ratio": "9:16",
+      "lens_family": "spherical",
+      "focal_lengths_mm": [
+        35,
+        50,
+        85
+      ]
+    },
+    "lighting_rules": {
+      "motivated_sources": [
+        "Soft daylight from a high window to the left"
+      ],
+      "negative_fill_policy": "Keep the right wall in shade and the matte print free of surface glare."
+    },
+    "color_script": [
+      {
+        "shot_ids": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05"
+        ],
+        "dominant_60": "warm ivory",
+        "secondary_30": "slate blue",
+        "accent_10": "One faded red wool scarf and its tiny counterpart in the old print"
+      }
+    ]
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "title": "同一个空位",
+      "framing": "Locked 35mm from the side of the table facing the bench and the approach on the right. Daughter remains off frame with the phone.",
+      "film": {
+        "beat": "want",
+        "staging": "returnmark",
+        "camera": "wide",
+        "benchmark": "viewpoint02",
+        "action": "Mother stays turned toward Daughter off screen right instead of facing the camera and pats the vacant seat once, keeping the red scarf on her lap.",
+        "opening": "vacancy"
+      },
+      "sound": "A single pat on upholstery.",
+      "check": "空位、拍椅动作接第二集结尾。留足空间给第五镜女儿入座，机位和轴线记好。",
+      "edit_frames": 72
+    },
+    {
+      "id": "S02",
+      "title": "谁拍呀",
+      "framing": "Locked 50mm on Daughter facing left toward the bench, holding the dark phone horizontally at chest level.",
+      "film": {
+        "beat": "block",
+        "staging": "opposed",
+        "camera": "medium",
+        "benchmark": "vertical02",
+        "action": "Daughter raises the phone to frame Mother alone and peers over its top edge."
+      },
+      "sound": "A fingertip taps the phone case.",
+      "check": "女儿重复上集把手机举起来的动作。这一次镜头向着母亲。",
+      "speech": {
+        "speaker": "Daughter",
+        "line": "咱俩总得有个拍照的呀。",
+        "aim": "defend the familiar division of labor lightly",
+        "stress": "有个"
+      }
+    },
+    {
+      "id": "S03",
+      "title": "等我十秒",
+      "framing": "Locked 85mm on the back of the dark phone, now seated horizontally in the stand. The lens faces the bench, the screen stays hidden. The corner of the print stays clear.",
+      "film": {
+        "beat": "choose",
+        "staging": "prop",
+        "camera": "insert",
+        "benchmark": "vertical03",
+        "action": "Daughter taps the hidden screen once and lifts both hands away from the stand."
+      },
+      "sound": "A single timer chirp starts as the hands clear.",
+      "check": "台词说完再按。手机已入架，避免一镜塞入调角度、装夹、按键三个动作。倒计时从本镜末帧起算。",
+      "speech": {
+        "speaker": "Daughter",
+        "line": "妈，等我十秒。",
+        "aim": "ask her to hold the space a moment longer",
+        "stress": "十秒"
+      }
+    },
+    {
+      "id": "S04",
+      "title": "走进画面",
+      "framing": "Locked 35mm from the same side of the table. The stand stays still, the approach on the right is unobstructed.",
+      "film": {
+        "beat": "payoff",
+        "staging": "handover",
+        "camera": "wide",
+        "benchmark": "viewpoint02",
+        "action": "Mother slides left a little and faces the lens as Daughter steps in from screen right and sits beside her."
+      },
+      "sound": "Spaced timer ticks and a soft bench creak.",
+      "check": "前五秒只完成让位和落座，女儿从固定方向走进来，母亲这时才转正。"
+    },
+    {
+      "id": "S05",
+      "title": "一人一头",
+      "framing": "Repeat the locked 35mm master angle of the first shot. Both seated women and the stationary phone stand remain visible.",
+      "film": {
+        "beat": "echo",
+        "staging": "together",
+        "camera": "returnwide",
+        "benchmark": "family03",
+        "action": "Daughter takes the free end of the scarf. Both women hold it between them and look toward the phone. Hold the pose."
+      },
+      "sound": "The timer quickens and ends in one shutter click.",
+      "check": "后五秒完成共握和定格。实际快门在倒计时第十秒，音效放在剪辑点内侧。旧照与新照需用获授权的实拍材料另做片尾对照。"
+    }
+  ]
+}

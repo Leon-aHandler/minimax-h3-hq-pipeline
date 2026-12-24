@@ -70,9 +70,13 @@ def preflight(nodes: dict, images: dict[str, Path | None] | None = None) -> dict
         "images": {},
         "warnings": warnings,
     }
-    sheet = nodes["5"].get("_meta", {}).get("performance_review")
-    if sheet:
-        plan["performance_review"] = sheet
+    meta = nodes["5"].get("_meta", {})
+    for key in ("film_review", "performance_review"):
+        if meta.get(key):
+            plan[key] = meta[key]
+    if hasattr(nodes, "knowledge_request"):
+        from kb_workflow import h3_review
+        plan["knowledge_review"] = h3_review(nodes)
     if not images:
         return plan
     seen = {}

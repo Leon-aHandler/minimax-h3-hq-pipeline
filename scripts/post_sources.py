@@ -3,7 +3,7 @@ from fractions import Fraction
 import json
 from pathlib import Path
 
-from post_edit import FPS, inspect, require, _parse_transition_in
+from post_edit import FPS, XFADE_TRANSITION_MAP, inspect, require, _parse_transition_in
 from qa_media import file_hash
 
 
@@ -136,7 +136,7 @@ def prepare(timeline):
             c["frames"] = round((end_s - float(c.get("in", 0))) * FPS)
         require(type(c["frames"]) is int and c["frames"] > 0, f"{sid}: invalid frames")
         transition = _parse_transition_in(c.get("transition_in"), i)
-        overlap = transition["frames"] if transition["type"] in ("dissolve", "dip_to_black") else 0
+        overlap = transition["frames"] if transition["type"] in XFADE_TRANSITION_MAP else 0
         total += c["frames"] - overlap
         clips.append(c)
 

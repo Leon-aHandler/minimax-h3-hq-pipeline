@@ -75,6 +75,10 @@ C:\AI\pi-H3\python\python.exe scripts\run_two_pass.py `
   --seed1 2026120601 --seed2 2026120602 --publish
 ```
 
+## 本机知识检索
+
+新建影视项目时，可按[检索手册](docs/film-search.md)用项目需求查结构、开场、调度、摄影、表演、制作与后期。先核对来源和版本，缺少依据时说明。新写 H3 镜头可在首行用 `@knowledge true`，再接可选的 `@film` 与 `@performance`。Flow 新工作流和共享后期清单使用 `"knowledge": true`。参考[本地复核单](docs/kb-workflow.md)，不要把本机检索记录发给云端。复现历史工程时沿用原计划与原指纹。
+
 ## 四、新写对白的表演与复听
 
 编写新的 H3 或 Google Flow 对白镜头时，先查[对白表演与声音复核](docs/dialogue-direction.md)，按[接入说明](docs/dialogue-integration.md)选用共用表演卡。新写生活化对白默认从 `natural` 试起，按剧本调整。用听者、意图、动作、重音和换气解释节奏变化，保留用户给的原词和原生声音。无对白镜头不用卡，复现旧工程时沿用已锁定的提示词。先听原声，再静音看反应，最后复核完整混音。

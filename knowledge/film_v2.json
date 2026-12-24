@@ -1,0 +1,1464 @@
+{
+  "version": 2,
+  "reviewed": "2026-12-23",
+  "scope": "本地原创练习，K2。来源解释选题，不能证明模型效果。片名、榜次和测试答案不发送给模型。",
+  "sources": {
+    "S01": {
+      "author": "蓝采合合",
+      "title": "索金编剧课笔记",
+      "kind": "二手笔记正文",
+      "lesson": "第 2、4 节及观众段。用绕不过去的阻力检查行动，追问对手为什么也有道理。",
+      "url": "https://www.bilibili.com/opus/659782301808328738"
+    },
+    "S02": {
+      "author": "哈利路亚88",
+      "title": "查理编剧课分集笔记",
+      "kind": "二手笔记正文",
+      "lesson": "场景与对白、悬念与反转、高潮、视角。区分单集事件和关系延续，记录观众比角色多知道哪件事。",
+      "url": "https://www.bilibili.com/opus/912831239361134649"
+    },
+    "S03": {
+      "author": "竹外桃花流水",
+      "title": "查理编剧课学习笔记",
+      "kind": "二手笔记正文",
+      "lesson": "笔记 P37、P39。将世界规则、人物习惯、前置结果作为可替换的入口。",
+      "url": "https://www.bilibili.com/opus/805884934721896503"
+    },
+    "S04": {
+      "author": "理理我啊又上当了捏",
+      "title": "场景与对白笔记",
+      "kind": "二手笔记正文",
+      "lesson": "用进出场动作改变局面，检查对白是否替环境和动作解释太多。",
+      "url": "https://www.bilibili.com/opus/797086453688434711"
+    },
+    "S05": {
+      "author": "皮蛋日记",
+      "title": "微电影剧本前期构思教程",
+      "kind": "视频目录",
+      "lesson": "按章节名定位三幕架构关系、欲望、障碍、赌注与悬念。仅作学习路径。",
+      "url": "https://www.bilibili.com/video/BV1SZ4y1p7Fo/"
+    },
+    "S06": {
+      "author": "空登的第五期团员",
+      "title": "剪辑思维与叙事结构",
+      "kind": "转载笔记正文",
+      "lesson": "对比出发与回返后的角色状态，用付出的代价判断变化是否成立。",
+      "url": "https://www.bilibili.com/opus/617813174180535484"
+    },
+    "B01": {
+      "author": "灵绘AI短剧平台",
+      "title": "短剧前3秒怎么设计",
+      "kind": "工具方文章正文",
+      "lesson": "练习反常话语、关系冲突和结果前置，用静音检查开头。观察窗不作硬门槛。",
+      "url": "https://www.bilibili.com/opus/1197309231405989925"
+    },
+    "B02": {
+      "author": "雪球传",
+      "title": "张实真的短剧创作观察",
+      "kind": "经验文章正文",
+      "lesson": "用第二个迹象验证异常，转折前短暂停顿，按类型兑现结尾。",
+      "url": "https://www.bilibili.com/opus/1004127031309369367"
+    },
+    "B03": {
+      "author": "UP主商业小助手",
+      "title": "优质商单内容大赏第16期",
+      "kind": "站内商业案例正文",
+      "lesson": "看案例 03、04 如何把工具、操作和结果组成一个可见事件。",
+      "url": "https://www.bilibili.com/opus/1139509816392155190"
+    },
+    "B04": {
+      "author": "隔壁老王就是他",
+      "title": "短剧行业阶段性资料",
+      "kind": "2023 年历史转载",
+      "lesson": "第 3 节提到同本异版。只借用比较思路，不引用历史收益或预测流量。",
+      "url": "https://www.bilibili.com/opus/855753318698319891"
+    },
+    "B05": {
+      "author": "小电视报道",
+      "title": "导演小策访谈报道",
+      "kind": "采访正文",
+      "lesson": "用具体地方生活、习惯和人物反差检验喜剧。",
+      "url": "https://www.bilibili.com/opus/556829689455302582"
+    },
+    "B06": {
+      "author": "落幕长安丶神明",
+      "title": "AI短剧与漫剧制作学习指南",
+      "kind": "经验文章正文",
+      "lesson": "第一、二阶段。把一句话故事拆成摄影机看得见、麦克风收得到的行动。",
+      "url": "https://www.bilibili.com/opus/1204400548867997705"
+    },
+    "D01": {
+      "author": "栁楓Leevi",
+      "title": "双人对话该怎么拍 · 冰山实验室 15",
+      "kind": "B站图文",
+      "lesson": "先定两人的朝向与间距，再选观察位置。",
+      "url": "https://www.bilibili.com/opus/786240991224922117"
+    },
+    "D02": {
+      "author": "_青_鸟_",
+      "title": "镜头语言初步 · 轴线",
+      "kind": "B站图文",
+      "lesson": "分开记录人际、视线与运动方向，检查接切造成的方位误读。",
+      "url": "https://www.bilibili.com/opus/634452723650002951"
+    },
+    "D03": {
+      "author": "节拍故事学院",
+      "title": "好莱坞大师级镜头教程 · 第三集",
+      "kind": "B站课程笔记",
+      "lesson": "找出对话中站位改变的关键画面，再连接走位和机位。",
+      "url": "https://www.bilibili.com/opus/826392771940057158"
+    },
+    "D04": {
+      "author": "蒙太奇的走狗",
+      "title": "拉片室笔记",
+      "kind": "B站学习笔记",
+      "lesson": "先写表演动作，分镜与剪辑再决定观众能否读到。",
+      "url": "https://www.bilibili.com/opus/817686246175277238"
+    },
+    "D05": {
+      "author": "看透马赛克",
+      "title": "电影镜头设计 004 · 轴线",
+      "kind": "B站图文",
+      "lesson": "换观察者时如何重建空间，比较正面过渡与直接反打。",
+      "url": "https://www.bilibili.com/opus/397265104580265699"
+    },
+    "C01": {
+      "author": "电影小小学生",
+      "title": "电影摄影 · 技巧的组合（上）",
+      "kind": "B站文章",
+      "lesson": "把光、颜色、光学、运动和构图统一到当前叙事任务。",
+      "url": "https://www.bilibili.com/opus/353548818612513872"
+    },
+    "C02": {
+      "author": "躺在睫毛看星星",
+      "title": "如何识别不同焦段下的电影画面",
+      "kind": "B站图文",
+      "lesson": "比较景别、视角和主体距离。实操单独控制机位与裁幅。",
+      "url": "https://www.bilibili.com/opus/413249126024847546"
+    },
+    "C03": {
+      "author": "Solo大侠",
+      "title": "视听语言系列 · 运镜大师",
+      "kind": "B站分时笔记",
+      "lesson": "阅读 01:42 至 03:26 的升降镜头笔记，从起幅落幅判断空间信息。",
+      "url": "https://www.bilibili.com/opus/640484738948136965"
+    },
+    "R01": {
+      "author": "红果短剧",
+      "title": "高分臻果榜",
+      "kind": "官方动态榜",
+      "lesson": "用评分与参与量筛选口碑参照，榜面无明确更新日。",
+      "url": "https://hongguoduanju.com/rank/prestige-drama"
+    },
+    "R02": {
+      "author": "中国文艺网",
+      "title": "《家里家外》杨科南访谈",
+      "kind": "主创访谈",
+      "lesson": "用品的可达性和开场信息效率是两项独立检查。",
+      "url": "https://www.cflac.org.cn/hd/202610/t20261015_1371706.html"
+    },
+    "R03": {
+      "author": "中国新闻周刊 · 搜狐转载",
+      "title": "这个剧，怎么成了中年少女减速带？",
+      "kind": "主创访谈",
+      "lesson": "《盛夏芬德拉》导演谈竖屏走位精度和人工跟焦。",
+      "url": "https://www.sohu.com/a/947703536_220095"
+    },
+    "R04": {
+      "author": "正观新闻 · 豆芽",
+      "title": "对话4位头部短剧导演，我们看见了品质短剧的未来方向",
+      "kind": "主创访谈",
+      "lesson": "《北往》导演谈救援戏如何借受困者视点改变行动的分量。",
+      "url": "https://wap.zhengguannews.cn/html/zgh/390786.html"
+    },
+    "R05": {
+      "author": "红果短剧",
+      "title": "热搜榜",
+      "kind": "官方动态榜",
+      "lesson": "12 月 23 日观察。排序包含站内行为与个人兴趣，仅作新题材信号。",
+      "url": "https://hongguoduanju.com/rank/hot-search-drama"
+    },
+    "R06": {
+      "author": "红果短剧",
+      "title": "锦年岁月，恰逢良人",
+      "kind": "剧集简介",
+      "lesson": "用订单与图纸讨论本领如何外化。",
+      "url": "https://hongguoduanju.com/detail?series_id=7718394545179741208"
+    },
+    "R07": {
+      "author": "红果短剧",
+      "title": "善良有尺，人心有度",
+      "kind": "剧集简介",
+      "lesson": "观察服务中断如何波及他人，再改变服务场所。",
+      "url": "https://hongguoduanju.com/detail?series_id=7718752305595550745"
+    },
+    "R08": {
+      "author": "红果短剧",
+      "title": "真人剧热播榜",
+      "kind": "官方动态榜",
+      "lesson": "12 月 23 日观察。只在同一榜单和同一时点描述热度。",
+      "url": "https://hongguoduanju.com/rank/hot-real-drama"
+    },
+    "S07": {
+      "author": "卫国-山上之城",
+      "title": "剧本写作技巧 · 第一个镜头、台词、动作节拍",
+      "kind": "B站图文",
+      "lesson": "第一节与潜台词段。用说话的策略和对方的反应连成动作。首镜可以从局部或表演开始。",
+      "url": "https://www.bilibili.com/opus/835482443153670146"
+    },
+    "S08": {
+      "author": "热爱创作的vhvbhfj",
+      "title": "桑德森写作课第九讲 · 人物塑造",
+      "kind": "B站二手课记",
+      "lesson": "人物尺与限制两节。能力与主动性可以分开变化，先给不擅长此事的人一次主动决定。",
+      "url": "https://www.bilibili.com/opus/1038157483094310920"
+    },
+    "S09": {
+      "author": "热爱创作的vhvbhfj",
+      "title": "桑德森写作课第十讲 · 人物塑造 2",
+      "kind": "B站二手课记",
+      "lesson": "从内省及人物弧光段提炼。旧目标受挑战后，再让人物在同类场面做一次选择。",
+      "url": "https://www.bilibili.com/opus/1038359170474049543"
+    },
+    "S10": {
+      "author": "王哈哈乐哈哈",
+      "title": "喜剧大赛作品解读第 4 期 · 人物关系",
+      "kind": "B站分时笔记",
+      "lesson": "笔记 02:08、13:27。社会身份和两个人互相怎么看可以不同，反应能够彼此放大。",
+      "url": "https://www.bilibili.com/opus/596251806990192742"
+    },
+    "S11": {
+      "author": "小超人嘉属",
+      "title": "查理编剧课实战篇 · 喜剧",
+      "kind": "B站二手课记",
+      "lesson": "台词段整理了答非所问、重复与回扣。练习让同一句话在两个场合有不同用处。",
+      "url": "https://www.bilibili.com/opus/749091645790617638"
+    },
+    "S12": {
+      "author": "Galgame批评",
+      "title": "SCA自式剧本家去创作论 · 第二回",
+      "kind": "B站译文",
+      "lesson": "取陷阱段作反例。先把反转拿掉，检查每个人仍有理由行动。",
+      "url": "https://www.bilibili.com/opus/1076703100930097168"
+    },
+    "S13": {
+      "author": "懒人王土豆",
+      "title": "实战拆书展示 · 情绪点与伏笔",
+      "kind": "B站网文分析",
+      "lesson": "剧情 1、2 段。区分短期事件与长线目标，在中途就让下一步产生。次数只属于原作者的示例。",
+      "url": "https://www.bilibili.com/opus/972885181507567616"
+    },
+    "S14": {
+      "author": "_免呈",
+      "title": "关于开篇、期待感、续航",
+      "kind": "B站个人文章",
+      "lesson": "续航和起笔段。写完第一集再试写下一集，查看开场是否耗尽整个故事的吸引力。",
+      "url": "https://www.bilibili.com/opus/945298460540665863"
+    },
+    "B07": {
+      "author": "UP主商业小助手",
+      "title": "优质商单内容大赏第 12 期",
+      "kind": "B站商业案例",
+      "lesson": "比较耳机动画与厨房实操。商品能提供叙事空间，也能参与具体工序，二者验收方式不同。",
+      "url": "https://www.bilibili.com/opus/1093131986441076738"
+    },
+    "B08": {
+      "author": "读娱",
+      "title": "短剧迭代提速，红果如何做好服务者角色",
+      "kind": "B站行业文章",
+      "lesson": "《盛夏芬德拉》讨论段。对照角色观察和情绪细节，不照搬报道中的历史流量数据。",
+      "url": "https://www.bilibili.com/opus/1124544058707935233"
+    },
+    "DY01": {
+      "author": "南客",
+      "title": "对话、动作与潜台词",
+      "kind": "抖音作者文案",
+      "lesson": "第一、三、四、六节。让人物借动作泄露自己暂时不肯直说的要求，朗读后删掉反复说明动机的句子。",
+      "url": "https://www.douyin.com/video/7707223287696983002"
+    },
+    "DY02": {
+      "author": "Y学姐",
+      "title": "如何描写情节中的角色弧线",
+      "kind": "抖音作者补充练习",
+      "lesson": "原作页作者在评论中补充的第二、三项练习。把起初态度、挑战事件、后来态度逐一对应。",
+      "url": "https://www.douyin.com/video/7703216994639777050"
+    },
+    "DY03": {
+      "author": "盐言故事",
+      "title": "盐言·在场 第三期 · 不到最后，真相未定",
+      "kind": "抖音精选访谈提要",
+      "lesson": "核融炉等谈悬疑。让第二个人专门找讲述者的漏洞，检查记忆、立场与人物选择。提要没有逐句时间码。",
+      "url": "https://jingxuan.douyin.com/m/video/7712398697052605732"
+    },
+    "DY04": {
+      "author": "青禾小编",
+      "title": "从 0 到 1，如何写出爆款剧本",
+      "kind": "抖音智能文稿",
+      "lesson": "第二、三节。把每集事件、阻力、结尾问题、下一次推进列成表，再排正文。多人场先确定谁推动。",
+      "url": "https://www.douyin.com/video/7556201699796405561"
+    },
+    "DY05": {
+      "author": "乔长浩",
+      "title": "微短剧创作实战技巧",
+      "kind": "抖音智能文稿",
+      "lesson": "叙事风格、镜头语言及人物关系段。把日常矛盾和关系交给近处动作。个人节奏建议只作练习。",
+      "url": "https://www.douyin.com/video/7563932238614777147"
+    },
+    "DY06": {
+      "author": "镇涛AI实战笔记",
+      "title": "剧情带货怎么自然植入产品",
+      "kind": "抖音作者文案",
+      "lesson": "从泼水和教辅两个例子区分功能碰到障碍与反常应答引出需求。未核商品性能或成交数据。",
+      "url": "https://www.douyin.com/video/7719469827387100456"
+    },
+    "DY07": {
+      "author": "墨黎",
+      "title": "融合大乱斗 9",
+      "kind": "抖音作品简介",
+      "lesson": "文案分前情、本集与下集预告。前集寻援与本集援兵到场相接，只用来研究交接，不推断下集结果。",
+      "url": "https://www.douyin.com/video/7714287585729010387"
+    },
+    "DY08": {
+      "author": "拾光剧馆",
+      "title": "拒付的代价",
+      "kind": "抖音虚构剧情简介",
+      "lesson": "录音不完整时角色先选择并付出代价。简介没有交代完整结局。",
+      "url": "https://www.douyin.com/video/7704127168430787876"
+    },
+    "DY09": {
+      "author": "张国平",
+      "title": "剧说六合·走进竹镇篇 第 7 集",
+      "kind": "抖音公开剧本文案",
+      "lesson": "对照第二、三场的排练与公开展演。可把困难、互助和演出结果连起来检验。未核实民俗史实。",
+      "url": "https://www.douyin.com/video/7718905951135540706"
+    },
+    "DY10": {
+      "author": "曲三儿",
+      "title": "写小说时人物太多，如何立人设",
+      "kind": "抖音作者文案",
+      "lesson": "作者讨论由读者推断人物。转成影视练习时，先删掉性格标签，再请人从动作复述判断依据。",
+      "url": "https://www.douyin.com/video/7684562990050389864"
+    },
+    "M01": {
+      "author": "巨量引擎共擎奖案例页",
+      "title": "飞鹤与短剧整合营销",
+      "kind": "抖音营销案例补充",
+      "lesson": "背景与挑战段。区分剧内能承载的动作、剧外传播资源与合作方目标。项目自报表现不作为因果证据。",
+      "url": "https://agent.oceanengine.com/awardsDetail/17226"
+    },
+    "D06": {
+      "author": "影视工业网幕后英雄APP",
+      "title": "分镜表在剪辑中的作用",
+      "kind": "B站案例正文",
+      "lesson": "读分镜草图与实际剪辑对照段。提前写清每镜要完成的事，后续镜数和顺序允许随表演调整。",
+      "url": "https://www.bilibili.com/opus/714528386084503559"
+    },
+    "D07": {
+      "author": "天合后期学院",
+      "title": "做好这四件事，后期剪辑事半功倍",
+      "kind": "B站教学文章",
+      "lesson": "多镜头覆盖段。先确定主机位交代的空间，再核对辅助机位在什么动作上重叠。",
+      "url": "https://www.bilibili.com/opus/560564184995964854"
+    },
+    "C04": {
+      "author": "单单在做短片",
+      "title": "电影视听语言自修笔记 · 景别",
+      "kind": "B站自修笔记",
+      "lesson": "主镜头与远景的段落分别关注人物关系与环境占比。回主镜时检查人物关系有何变化。",
+      "url": "https://www.bilibili.com/opus/792127806565777465"
+    },
+    "C05": {
+      "author": "Raspberry_Luna",
+      "title": "摄影机的 6 种景深类型",
+      "kind": "B站学习笔记",
+      "lesson": "第 1、2、4 项比较不同清晰范围与镜内焦点转移。本文只借用注意力控制，不把六类术语当成等价的光学定义。",
+      "url": "https://www.bilibili.com/opus/931333073692262417"
+    },
+    "DY11": {
+      "author": "电影细胞",
+      "title": "两个电影公式 · 叙事篇",
+      "kind": "抖音智能文稿",
+      "lesson": "视线匹配与问答段。先出现观察者或先出现目标会形成不同疑问。反打要跟着实际看的人。",
+      "url": "https://www.douyin.com/video/7493485316662250790"
+    },
+    "DY12": {
+      "author": "账号待核 · 2026-01-01",
+      "title": "景别的组合 · 递进、远离、两极与不规则",
+      "kind": "抖音智能文稿",
+      "lesson": "第一至四节。用一组由大到小的镜头与一组由近到远的镜头比较信息次序，情绪影响留待实测。",
+      "url": "https://www.douyin.com/video/7590277884594733753"
+    },
+    "DY13": {
+      "author": "账号待核 · 2025-02-21",
+      "title": "同一剧本两次拍摄的导演选择",
+      "kind": "抖音智能文稿",
+      "lesson": "场面调度与表达重心两段。比较用多机位覆盖和用运动带出对手的差异。制作预算、导演意图等未经独立证实。",
+      "url": "https://www.douyin.com/video/7473755125941619977"
+    },
+    "HJF1": {
+      "author": "红果短剧",
+      "title": "家里家外 · 第1集",
+      "kind": "官方分集播放页",
+      "lesson": "先让主角替别人争取紧缺的资源，再看受益人怎样用新的条件反过来施压。",
+      "url": "https://hongguoduanju.com/player/7481108346636864536"
+    },
+    "HJF2": {
+      "author": "红果短剧",
+      "title": "家里家外 · 第2集",
+      "kind": "官方分集播放页",
+      "lesson": "同一个住房难题，先由家人用来安排婚事，再让当事人带着它主动发问。",
+      "url": "https://hongguoduanju.com/player/7481108346636864536/v1_QiTgCmcPK0m7lxOIHr3EqHo7uTo"
+    },
+    "HJF3": {
+      "author": "红果短剧",
+      "title": "家里家外 · 第3集",
+      "kind": "官方分集播放页",
+      "lesson": "先用座次交代两人关系，再把表态拍成共同离席，留给原地的人一次回头。",
+      "url": "https://hongguoduanju.com/player/7481108346636864536/v1_qi0ZtQlIU1jaO_a-OJ88pLW2LYQ"
+    },
+    "HXS1": {
+      "author": "红果短剧",
+      "title": "盛夏芬德拉 · 第1集",
+      "kind": "官方分集播放页",
+      "lesson": "用物件写出等候，用小事试探分寸，再以回望初次见面的语气改变观众对迟到的看法。",
+      "url": "https://hongguoduanju.com/player/7550544718799588376"
+    },
+    "HXS2": {
+      "author": "红果短剧",
+      "title": "盛夏芬德拉 · 第2集",
+      "kind": "官方分集播放页",
+      "lesson": "先交代约定带来的自由，再让第三人当面查问。解释已经给出，反应仍有悬念。",
+      "url": "https://hongguoduanju.com/player/7550544718799588376/v1_kDpBT4vDt_FPOuXVsE-ps3IaGkw"
+    },
+    "HXS3": {
+      "author": "红果短剧",
+      "title": "盛夏芬德拉 · 第3集",
+      "kind": "官方分集播放页",
+      "lesson": "先让道具承担日常联络，再让另一人亲自开口索要。请求与答复可以分集处理。",
+      "url": "https://hongguoduanju.com/player/7550544718799588376/v1_QTv4XAgn8dkRyXzd74gT4M2K8GU"
+    },
+    "HBW1": {
+      "author": "红果短剧",
+      "title": "北往 · 第1集",
+      "kind": "官方分集播放页",
+      "lesson": "先让主动花出去的钱限制选择，再用前景遮挡和全景揭示真正的出行办法。",
+      "url": "https://hongguoduanju.com/player/7605105388047830041"
+    },
+    "HBW2": {
+      "author": "红果短剧",
+      "title": "北往 · 第2集",
+      "kind": "官方分集播放页",
+      "lesson": "桌面留空再显路线，事先约定赶路。出手时切给目击者，留待下集交代结果。",
+      "url": "https://hongguoduanju.com/player/7605105388047830041/v1_a11HYwEXIo-XnYl2Yoq3uf4AhVM"
+    },
+    "HBW3": {
+      "author": "红果短剧",
+      "title": "北往 · 第3集",
+      "kind": "官方分集播放页",
+      "lesson": "用湿发和毛巾跨场交代结果，在客厅里分清交换条件与愿意继续帮忙。",
+      "url": "https://hongguoduanju.com/player/7605105388047830041/v1_0q6vOpOqvBJF41VhFwl13S2lx7U"
+    }
+  },
+  "structures": {
+    "choice": {
+      "label": "两难选择",
+      "direction": "Make the cost of the choice tangible through a change in possession or position.",
+      "check": "哪一样东西只能留一个？决定之后谁失去了什么？",
+      "sources": [
+        "S01",
+        "S02"
+      ],
+      "beats": [
+        "want",
+        "block",
+        "clue",
+        "choose",
+        "payoff"
+      ]
+    },
+    "mystery": {
+      "label": "线索改义",
+      "direction": "Preserve the same evidence across the reveal.",
+      "check": "回看时能否在答案出现前找到支持它的细节？",
+      "sources": [
+        "S02",
+        "S03",
+        "B02"
+      ],
+      "beats": [
+        "clue",
+        "attempt",
+        "block",
+        "turn",
+        "payoff"
+      ]
+    },
+    "escalate": {
+      "label": "喜剧升级",
+      "direction": "Keep the characters serious while the consequence grows.",
+      "check": "第二次尝试是否带来新麻烦，尾梗能否推翻开场的常识？",
+      "sources": [
+        "B02",
+        "B05"
+      ],
+      "beats": [
+        "rule",
+        "want",
+        "attempt",
+        "price",
+        "turn",
+        "payoff"
+      ]
+    },
+    "exchange": {
+      "label": "关系换位",
+      "direction": "Let a practical task change who leads and who follows.",
+      "check": "两次相似的动作里，哪一次换了做主的人？",
+      "sources": [
+        "S04",
+        "S06"
+      ],
+      "beats": [
+        "want",
+        "block",
+        "attempt",
+        "choose",
+        "echo"
+      ]
+    },
+    "deadline": {
+      "label": "限时任务",
+      "direction": "Keep the remaining opportunity legible through a physical cue.",
+      "check": "最后机会耗尽时，人物究竟放弃了哪条路？",
+      "sources": [
+        "S01",
+        "S02"
+      ],
+      "beats": [
+        "want",
+        "rule",
+        "block",
+        "price",
+        "choose",
+        "payoff"
+      ]
+    },
+    "parallel": {
+      "label": "双线汇合",
+      "direction": "Connect separate actions through one shared object or sound.",
+      "check": "两条线有无相互影响，合流之后产生了哪种新后果？",
+      "sources": [
+        "S02",
+        "B06"
+      ],
+      "beats": [
+        "want",
+        "split",
+        "clue",
+        "meet",
+        "choose",
+        "payoff"
+      ]
+    },
+    "proof": {
+      "label": "工具解题",
+      "direction": "Show the cause and result of one credible operation.",
+      "check": "取掉工具，角色是否仍能毫无代价地得到同一个结果？",
+      "sources": [
+        "B03",
+        "S04"
+      ],
+      "beats": [
+        "want",
+        "block",
+        "attempt",
+        "proof",
+        "payoff"
+      ]
+    },
+    "serial": {
+      "label": "单集闭合与长线",
+      "direction": "Finish the immediate task before opening a new consequence.",
+      "check": "本集承诺已兑现吗？新问题是否由刚才的选择引起？",
+      "sources": [
+        "S02",
+        "B02"
+      ],
+      "beats": [
+        "want",
+        "block",
+        "choose",
+        "payoff",
+        "echo"
+      ]
+    },
+    "subtext": {
+      "label": "绕开真话",
+      "direction": "Keep the unspoken need anchored to the same physical detail.",
+      "check": "人物在回避什么？哪一个动作先泄露了真实要求？",
+      "sources": [
+        "S07",
+        "DY01",
+        "DY10"
+      ],
+      "beats": [
+        "want",
+        "offer",
+        "dodge",
+        "clue",
+        "admit",
+        "payoff"
+      ]
+    },
+    "relapse": {
+      "label": "旧习复发",
+      "direction": "Keep a familiar task available for a second, different response.",
+      "check": "同样的压力再次出现时，哪一次动作证明人真的变了？",
+      "sources": [
+        "S08",
+        "S09",
+        "DY02"
+      ],
+      "beats": [
+        "rule",
+        "attempt",
+        "slip",
+        "price",
+        "choose",
+        "echo"
+      ]
+    },
+    "crossed": {
+      "label": "各说各话",
+      "direction": "Show the different objects behind the two interpretations.",
+      "check": "两个人各自理解的对象是什么？观众何时发现二人不在说同一件事？",
+      "sources": [
+        "S10",
+        "S11",
+        "DY01"
+      ],
+      "beats": [
+        "split",
+        "cue",
+        "misread",
+        "attempt",
+        "meet",
+        "echo"
+      ]
+    },
+    "testimony": {
+      "label": "两份证词",
+      "direction": "Keep the physical evidence consistent across accounts.",
+      "check": "两个人分别看得到什么？同一件物证能否排除其中一种解释？",
+      "sources": [
+        "S12",
+        "DY03",
+        "DY08"
+      ],
+      "beats": [
+        "claim",
+        "counter",
+        "clue",
+        "price",
+        "proof",
+        "turn"
+      ]
+    },
+    "relay": {
+      "label": "任务接力",
+      "direction": "Make responsibility visible in the changing holder of one object.",
+      "check": "前集答应的事谁做到了？为什么下一件事必须换人做？",
+      "sources": [
+        "S13",
+        "S14",
+        "DY04",
+        "DY07"
+      ],
+      "beats": [
+        "owed",
+        "block",
+        "choose",
+        "payoff",
+        "handoff"
+      ]
+    },
+    "servicegap": {
+      "label": "服务改案",
+      "direction": "Keep the customer’s acceptance criterion visible in the work.",
+      "check": "顾客拒绝的是哪一点？改变的工序能否让本人当场验收？",
+      "sources": [
+        "B07",
+        "DY06",
+        "DY09",
+        "M01"
+      ],
+      "beats": [
+        "want",
+        "offer",
+        "veto",
+        "revise",
+        "proof",
+        "payoff"
+      ]
+    }
+  },
+  "beats": {
+    "want": {
+      "label": "目标",
+      "direction": "Let the first deliberate action reveal the immediate goal.",
+      "check": "人物此刻要拿到什么？",
+      "sources": [
+        "S01"
+      ]
+    },
+    "block": {
+      "label": "受阻",
+      "direction": "Hold on the interruption long enough to read what it prevents.",
+      "check": "为什么不能绕开？",
+      "sources": [
+        "S01"
+      ]
+    },
+    "clue": {
+      "label": "证据",
+      "direction": "Make one revealing detail readable without an explanation.",
+      "check": "证据改变了谁的判断？",
+      "sources": [
+        "S02"
+      ]
+    },
+    "choose": {
+      "label": "选择",
+      "direction": "Let one concrete action commit the decision.",
+      "check": "决定能被静音看懂吗？",
+      "sources": [
+        "S04"
+      ]
+    },
+    "payoff": {
+      "label": "兑现",
+      "direction": "Hold on the visible consequence. Omit routine cleanup.",
+      "check": "观众能说出开场问题的答案吗？",
+      "sources": [
+        "S02",
+        "B02"
+      ]
+    },
+    "attempt": {
+      "label": "尝试",
+      "direction": "Show a concrete attempt to solve the problem.",
+      "check": "这次尝试改变了什么？",
+      "sources": [
+        "S04"
+      ]
+    },
+    "turn": {
+      "label": "改义",
+      "direction": "Wait for new evidence before the reaction changes.",
+      "check": "转折有铺垫吗？",
+      "sources": [
+        "S02"
+      ]
+    },
+    "rule": {
+      "label": "规则",
+      "direction": "Make a recurring constraint clear through observable behavior.",
+      "check": "重复以后还能看出规则吗？",
+      "sources": [
+        "S03"
+      ]
+    },
+    "price": {
+      "label": "代价",
+      "direction": "Let the loss register before the next action.",
+      "check": "能否辨认损失？",
+      "sources": [
+        "S06"
+      ]
+    },
+    "echo": {
+      "label": "回响",
+      "direction": "Revisit an earlier gesture with a changed meaning.",
+      "check": "前后两次有何不同？",
+      "sources": [
+        "S06",
+        "S02"
+      ]
+    },
+    "split": {
+      "label": "另一线",
+      "direction": "Make the second objective distinct in the same world.",
+      "check": "第二条线独自成立吗？",
+      "sources": [
+        "S02"
+      ]
+    },
+    "meet": {
+      "label": "合流",
+      "direction": "Bring both actions to bear on the same decision.",
+      "check": "合流有实际影响吗？",
+      "sources": [
+        "S02"
+      ]
+    },
+    "proof": {
+      "label": "验证",
+      "direction": "Show the outcome under the same conditions as the earlier failure.",
+      "check": "应用前后比较公平吗？",
+      "sources": [
+        "B03"
+      ]
+    },
+    "offer": {
+      "label": "给出办法",
+      "direction": "Make the proposed solution visible before anyone accepts it.",
+      "check": "这个办法对提出的人为什么合理？",
+      "sources": [
+        "S07",
+        "DY01"
+      ]
+    },
+    "dodge": {
+      "label": "绕开回答",
+      "direction": "Let a small protective gesture qualify the spoken reply.",
+      "check": "删去介绍前情的话，还看得出他没说全吗？",
+      "sources": [
+        "DY01",
+        "S07"
+      ]
+    },
+    "admit": {
+      "label": "说出原委",
+      "direction": "Let the disclosure land before either person moves on.",
+      "check": "这句话能解释前面哪个古怪的行为？",
+      "sources": [
+        "DY01",
+        "S12"
+      ]
+    },
+    "slip": {
+      "label": "退回旧习",
+      "direction": "Let the familiar reflex return under pressure.",
+      "check": "是什么压力让旧动作再次出现？",
+      "sources": [
+        "S09",
+        "DY02"
+      ]
+    },
+    "cue": {
+      "label": "共享信号",
+      "direction": "Give both people one clear cue.",
+      "check": "两人确实收到同一个信号吗？",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    "misread": {
+      "label": "错接意思",
+      "direction": "Let the reply fit the wrong referent in plain sight.",
+      "check": "错解是不是有现场依据？",
+      "sources": [
+        "S11",
+        "DY01"
+      ]
+    },
+    "claim": {
+      "label": "第一种说法",
+      "direction": "Anchor the first account to a visible reference point.",
+      "check": "这是亲眼看到的，还是人物推测的？",
+      "sources": [
+        "DY03",
+        "S12"
+      ]
+    },
+    "counter": {
+      "label": "另一种说法",
+      "direction": "Expose a second viewing position without changing the evidence.",
+      "check": "另一人所在的位置能多看到或少看到什么？",
+      "sources": [
+        "DY03",
+        "S12"
+      ]
+    },
+    "owed": {
+      "label": "兑现旧约",
+      "direction": "Bring back the unfinished task from the previous encounter.",
+      "check": "没看前集的人能看出这件事还没做完吗？",
+      "sources": [
+        "S13",
+        "DY07"
+      ]
+    },
+    "handoff": {
+      "label": "转交任务",
+      "direction": "Make the recipient accept the task with a deliberate action.",
+      "check": "接手的人有选择吗？后续任务是否由本集自然引起？",
+      "sources": [
+        "DY04",
+        "DY07",
+        "S13"
+      ]
+    },
+    "veto": {
+      "label": "指出不适用",
+      "direction": "Show precisely where the proposal fails for this person.",
+      "check": "顾客能当场指出哪一处不合用吗？",
+      "sources": [
+        "DY06",
+        "B07"
+      ]
+    },
+    "revise": {
+      "label": "换一道工序",
+      "direction": "Change just one step while keeping the original sample in view.",
+      "check": "改变了哪个操作？原来的样品还在吗？",
+      "sources": [
+        "B07",
+        "DY09"
+      ]
+    }
+  },
+  "openings": {
+    "friction": {
+      "label": "当面受阻",
+      "direction": "Open mid-action on a visible interruption.",
+      "check": "静音看第一镜，谁在阻止谁？",
+      "sources": [
+        "B01",
+        "S04"
+      ]
+    },
+    "oddline": {
+      "label": "反常一句",
+      "direction": "Begin on the speaker already engaged in a task. Let a visible detail complicate the line.",
+      "check": "拿掉台词，画面还能补充一条信息吗？",
+      "sources": [
+        "B01"
+      ]
+    },
+    "after": {
+      "label": "先看后果",
+      "direction": "Start with the unexplained result and keep its cause out of view.",
+      "check": "末尾有没有交代这个后果的具体起因？",
+      "sources": [
+        "S03",
+        "B01"
+      ]
+    },
+    "habit": {
+      "label": "习惯破例",
+      "direction": "Establish a simple pattern and mark one exception.",
+      "check": "能说出惯例及其唯一例外吗？",
+      "sources": [
+        "S03",
+        "B05"
+      ]
+    },
+    "alarm": {
+      "label": "异常复证",
+      "direction": "Start on a small anomaly that a second sensory cue can confirm.",
+      "check": "第二个信号提供了什么新证据？",
+      "sources": [
+        "B02"
+      ]
+    },
+    "timer": {
+      "label": "机会将尽",
+      "direction": "Open on the last visible opportunity to act.",
+      "check": "错过期限的损失能看懂吗？",
+      "sources": [
+        "S01",
+        "S02"
+      ]
+    },
+    "secret": {
+      "label": "观众先知",
+      "direction": "Give the viewer one clue outside the acting character’s sightline.",
+      "check": "观众知道而谁不知？等来的反应是什么？",
+      "sources": [
+        "S02",
+        "S03"
+      ]
+    },
+    "task": {
+      "label": "能力挑战",
+      "direction": "Begin with a concrete task already failing.",
+      "check": "首镜看得出失败标准吗？",
+      "sources": [
+        "S04",
+        "B03"
+      ]
+    },
+    "sound": {
+      "label": "先声后人",
+      "direction": "Let a precise offscreen sound motivate the first look.",
+      "check": "声源何时揭示，听不见时有视觉线索吗？",
+      "sources": [
+        "B02",
+        "B06"
+      ]
+    },
+    "mismatch": {
+      "label": "身份错位",
+      "direction": "Reveal a contradiction between apparent status and actual authority.",
+      "check": "谁看似做主，谁真能拍板？",
+      "sources": [
+        "S03",
+        "B05"
+      ]
+    },
+    "protect": {
+      "label": "护住边角",
+      "direction": "Begin with one fingertip guarding a seemingly minor detail.",
+      "check": "谁特别在乎哪一点？能看到异常，又没有提前交代缘由吗？",
+      "sources": [
+        "S07",
+        "DY01"
+      ]
+    },
+    "vacancy": {
+      "label": "空位开场",
+      "direction": "Establish a conspicuous gap among the places prepared for people.",
+      "check": "从何看出这里本来应该有人？谁能填上缺口？",
+      "sources": [
+        "S07",
+        "DY10"
+      ]
+    },
+    "sameword": {
+      "label": "一词两指",
+      "direction": "Start with the two plausible targets of a single instruction.",
+      "check": "听到同一句话时，观众能分别指认两件东西吗？",
+      "sources": [
+        "S10",
+        "S11",
+        "DY01"
+      ]
+    },
+    "dispute": {
+      "label": "同物异证",
+      "direction": "Introduce incompatible readings of one clearly visible object.",
+      "check": "两人争的究竟是哪个事实？有什么证据能改变判断？",
+      "sources": [
+        "S12",
+        "DY03"
+      ]
+    },
+    "invoice": {
+      "label": "先付代价",
+      "direction": "Open on a concrete loss voluntarily accepted before the explanation.",
+      "check": "付出的是时间、钱还是机会？谁本可不付出？",
+      "sources": [
+        "DY08",
+        "S09"
+      ]
+    },
+    "promise": {
+      "label": "回来交差",
+      "direction": "Begin on a promised object returning to its intended recipient.",
+      "check": "新观众能知道来交什么，老观众能看见上集承诺落地吗？",
+      "sources": [
+        "S13",
+        "DY07"
+      ]
+    },
+    "rehearsal": {
+      "label": "彩排与正式场",
+      "direction": "Open on a precise rehearsal action that can return in public.",
+      "check": "首镜埋下的动作，在正式场合能用同样标准看清吗？",
+      "sources": [
+        "DY09",
+        "B07"
+      ]
+    },
+    "fork": {
+      "label": "并排验样",
+      "direction": "Put two alternatives side by side and hold the decision open.",
+      "check": "遮住说明词，观众能找到两份样品唯一决定性的差异吗？",
+      "sources": [
+        "B07",
+        "DY06",
+        "S08"
+      ]
+    }
+  },
+  "staging": {
+    "opposed": {
+      "label": "相向受阻",
+      "direction": "Hold opposing eyelines on one side of the axis.",
+      "check": "两人是否各守一侧，阻挡动作落在两人之间？",
+      "sources": [
+        "D01",
+        "D02"
+      ]
+    },
+    "prop": {
+      "label": "物件接力",
+      "direction": "Keep the active hand and its target visible together.",
+      "check": "谁从哪边碰到物件？起落点能接上下镜吗？",
+      "sources": [
+        "D04",
+        "D02"
+      ]
+    },
+    "listen": {
+      "label": "听者转向",
+      "direction": "Let a change of gaze register before the next gesture.",
+      "check": "目光改变有具体触发点吗？反应是否抢在消息之前？",
+      "sources": [
+        "D01",
+        "D04"
+      ]
+    },
+    "handover": {
+      "label": "让位",
+      "direction": "Show one person making room before the other moves.",
+      "check": "让出的空间看得见吗？有没有凭空换位？",
+      "sources": [
+        "D03",
+        "D02"
+      ]
+    },
+    "depth": {
+      "label": "前后分层",
+      "direction": "Separate the foreground and background silhouettes.",
+      "check": "近处移动时有没有遮掉远处的关键反应？",
+      "sources": [
+        "D01",
+        "R03"
+      ]
+    },
+    "reveal": {
+      "label": "解除遮挡",
+      "direction": "Uncover one clue with a motivated shift of position.",
+      "check": "谁移开才露出证据，前镜有没有提前露底？",
+      "sources": [
+        "D03",
+        "D05"
+      ]
+    },
+    "together": {
+      "label": "并肩共事",
+      "direction": "Align both gazes on the same task.",
+      "check": "两人的视线能否汇到同一工作点，分工是否清楚？",
+      "sources": [
+        "D01",
+        "D04"
+      ]
+    },
+    "sharedlook": {
+      "label": "共同落点",
+      "direction": "Let the first gesture settle before the other person acknowledges the same detail.",
+      "check": "两人先后关注的是同一点吗？只拍手时有没有可见回应？",
+      "sources": [
+        "D01",
+        "DY11",
+        "D07"
+      ]
+    },
+    "witness": {
+      "label": "有限目击",
+      "direction": "Keep each observer restricted to the established sightline.",
+      "check": "被遮挡之前、之后各自能看到什么？有谁突然知道了不可能知道的事？",
+      "sources": [
+        "DY03",
+        "D02",
+        "S12"
+      ]
+    },
+    "triangle": {
+      "label": "第三人转向",
+      "direction": "Let a third person's attention shift the exchange between the original pair.",
+      "check": "第三人转向谁，哪一个原有关系因此改变？",
+      "sources": [
+        "D06",
+        "D01",
+        "S10",
+        "DY13"
+      ]
+    },
+    "returnmark": {
+      "label": "原位复演",
+      "direction": "Repeat the earlier starting position and change just the decisive gesture.",
+      "check": "两次起点可比吗？哪一处动作改变了人物选择？",
+      "sources": [
+        "DY02",
+        "S09",
+        "D07"
+      ]
+    }
+  },
+  "camera": {
+    "pair": {
+      "label": "双人中景",
+      "direction": "Hold a steady two-shot with the shared work surface in frame.",
+      "check": "一帧能同时认人和辨认争夺物吗？",
+      "sources": [
+        "D01",
+        "C01"
+      ]
+    },
+    "insert": {
+      "label": "细节插镜",
+      "direction": "Isolate the relevant detail in a steady close-up.",
+      "check": "去掉字幕，物件到底变在哪里？左右方向能接吗？",
+      "sources": [
+        "C01",
+        "D02"
+      ]
+    },
+    "medium": {
+      "label": "单人中景",
+      "direction": "Frame the speaker or listener waist up with look room.",
+      "check": "保住了视线落点和任务手吗？",
+      "sources": [
+        "C02",
+        "D01"
+      ]
+    },
+    "reaction": {
+      "label": "反应近景",
+      "direction": "Stay close on the listener through the first silent response.",
+      "check": "能否指出情绪改变前后的两帧？",
+      "sources": [
+        "C02",
+        "D04"
+      ]
+    },
+    "wide": {
+      "label": "环境全景",
+      "direction": "Hold a wide view that locates the entrance and exit.",
+      "check": "通道、退路或人物距离里哪一项影响后续选择？",
+      "sources": [
+        "C01",
+        "C03"
+      ]
+    },
+    "push": {
+      "label": "动机推近",
+      "direction": "Make one slow move closer and settle on the discovery.",
+      "check": "落幅增加了哪条信息？若只放大脸，试固定机位。",
+      "sources": [
+        "C03",
+        "C02"
+      ]
+    },
+    "ots": {
+      "label": "过肩观察",
+      "direction": "Frame over a soft shoulder, keeping the subject unobstructed.",
+      "check": "肩膀属于谁？主体视线与前镜匹配吗？",
+      "sources": [
+        "D01",
+        "D05",
+        "C01"
+      ]
+    },
+    "pov": {
+      "label": "人物视点",
+      "direction": "Look from the observer's established eye position along the last gaze.",
+      "check": "画面属于谁？视线高度、物件朝向和遮挡与上一镜匹配吗？",
+      "sources": [
+        "DY11",
+        "D02",
+        "R04"
+      ]
+    },
+    "rack": {
+      "label": "镜内转焦",
+      "direction": "Hold the frame still and transfer focus once between two distinct distances.",
+      "check": "焦点改变由哪个动作触发？最后一个清晰平面上有新信息吗？",
+      "sources": [
+        "C05",
+        "D06"
+      ]
+    },
+    "deep": {
+      "label": "前后同清",
+      "direction": "Keep both narrative planes legible together in a stationary frame.",
+      "check": "近处操作和远处反应必须同时看清吗？观众先看哪边？",
+      "sources": [
+        "C05",
+        "DY05"
+      ]
+    },
+    "returnwide": {
+      "label": "回到主镜",
+      "direction": "Return to the established master angle and hold the changed relationship.",
+      "check": "与第一次主镜相比，人员、距离或物件发生了什么变化？",
+      "sources": [
+        "C04",
+        "D07",
+        "DY12"
+      ]
+    }
+  },
+  "benchmarks": {
+    "family": {
+      "label": "家里家外",
+      "check": "遮住对白，哪个伸手就够得到的日用品证明了他们是家人？",
+      "sources": [
+        "R01",
+        "R02"
+      ]
+    },
+    "vertical": {
+      "label": "盛夏芬德拉",
+      "check": "竖画幅里，人物移半步后是否还能读到眼神与物件的关系？",
+      "sources": [
+        "R01",
+        "R03"
+      ]
+    },
+    "viewpoint": {
+      "label": "北往",
+      "check": "如果删掉当事人看到的那一眼，观众还能明白下一步为何非做不可吗？",
+      "sources": [
+        "R01",
+        "R04"
+      ]
+    },
+    "order": {
+      "label": "锦年岁月，恰逢良人",
+      "check": "订单要交给谁？观众能用一个可见的缺陷或成果判断手艺吗？",
+      "sources": [
+        "R05",
+        "R06"
+      ]
+    },
+    "service": {
+      "label": "善良有尺，人心有度",
+      "check": "主角停下一项服务后，谁第一个承担代价？如何看到替代方案生效？",
+      "sources": [
+        "R05",
+        "R07"
+      ]
+    },
+    "family01": {
+      "label": "家里家外 · 第1集",
+      "check": "为什么刚为别人解了围，回到家反而要由别人决定自己的去留？",
+      "sources": [
+        "HJF1"
+      ],
+      "checks_by_stage": {
+        "opening": "从环境里的异常到目击者抬头，观众跟着谁找到冲突发生的地方？",
+        "motive": "两件急事抢同一份资源，哪个人最等不起？",
+        "emotion": "哪个细节能让观众从责怪闯入的人，转为替这个人着急？",
+        "setup": "主角前面拼命保住的人或事，后来怎样成了别人施压的筹码？",
+        "ending": "冲突转回家中，最后补上的哪项后果让原来的难题更重？"
+      }
+    },
+    "family02": {
+      "label": "家里家外 · 第2集",
+      "check": "同一个现实难题，怎样从别人替主角做主的理由变成主角选人的条件？",
+      "sources": [
+        "HJF2"
+      ],
+      "checks_by_stage": {
+        "opening": "谁用一次亲热的招呼，带出早就替主角做好的决定？",
+        "motive": "让人物和哪件随身物或哪位家人同框，观众就懂他为何先问这个条件？",
+        "emotion": "从席间客气到当面直问，两人的距离和听者的神情怎样变化？",
+        "setup": "前后两场说到同一件事，谁开口、谁有权拒绝，分别变了什么？",
+        "ending": "问完条件后留给新对象哪一个反应，能让下集的选择既意外又可信？"
+      }
+    },
+    "family03": {
+      "label": "家里家外 · 第3集",
+      "check": "谁和谁一起离开，让观众看出原来的分配规则已被打破？",
+      "sources": [
+        "HJF3"
+      ],
+      "checks_by_stage": {
+        "opening": "哪件喜庆的布置先回答上集的问题，谁把目光引向屋里的分歧？",
+        "motive": "一件大家都想管的事，原来谁做主，现在谁争取决定权？",
+        "emotion": "公开表态的那一刻，切到谁听见这句话最能让人松一口气？",
+        "setup": "哪两个人先并排坐下，后来又有什么力量可能把他们分开？",
+        "ending": "谁在后景一起离开，谁留在前景回头，这个动作让观众明白谁失去了什么？"
+      }
+    },
+    "vertical01": {
+      "label": "盛夏芬德拉 · 第1集",
+      "check": "最先看见的是谁在等，谁来了以后又把条件摆到桌面上？",
+      "sources": [
+        "HXS1"
+      ],
+      "checks_by_stage": {
+        "opening": "用哪个随身物件先交代等待，再用谁的背影暂时挡住等候者？",
+        "motive": "主角先拒绝一件微不足道的事，想验证对方能接受多大的自主权？",
+        "emotion": "从初见的拘谨转入日后的回望，中间留哪一处空景让语气变软？",
+        "setup": "开头哪件令人不快的小事，放到后来回望时可能变成遗憾？",
+        "ending": "两人还在试探时，谁先把安排变成了事实？正场的注视和片尾预示分别透露几分？"
+      }
+    },
+    "vertical02": {
+      "label": "盛夏芬德拉 · 第2集",
+      "check": "当两个人的约定碰上第三个人的查问，谁能替谁解围？",
+      "sources": [
+        "HXS2"
+      ],
+      "checks_by_stage": {
+        "opening": "把相处规则和执行后的生活接在一起，观众能看出谁因此自在了吗？",
+        "motive": "主角既想保住原来的自由，又急着让谁放心？",
+        "emotion": "说话还在装镇定时，退远一点能看到手上哪处忙乱？",
+        "setup": "镜头再容纳一个知情人，刚才的哪句解释就有可能被当场核实？",
+        "ending": "有人已经接话解围，切回哪位听者的神情，才能留下他是否相信的悬念？"
+      }
+    },
+    "vertical03": {
+      "label": "盛夏芬德拉 · 第3集",
+      "check": "同一件传话的工具，怎样让隔着人说话的两个人终于面对面？",
+      "sources": [
+        "HXS3"
+      ],
+      "checks_by_stage": {
+        "opening": "接回上一场对话时，哪三道视线能交代压力还在谁身上？",
+        "motive": "一个人为什么只肯私下说真话，另一个人现在需要本人给什么回应？",
+        "emotion": "从当面陪笑到私下抱怨，被谈论的人突然入画时先给谁的表情？",
+        "setup": "哪件道具先反复服务于两位朋友，后来刚好能填补另一段关系的空缺？",
+        "ending": "停在开口索要、递出还是接过？哪一步需要对方同意，哪一步留到下集？"
+      }
+    },
+    "viewpoint01": {
+      "label": "北往 · 第1集",
+      "check": "上一场争到的东西去了哪里，怎样限制了下一场的选择？",
+      "sources": [
+        "HBW1"
+      ],
+      "checks_by_stage": {
+        "opening": "先让几双手一起做什么，观众就能认出下一场站在一起的是一伙人？",
+        "motive": "事情刚办妥，主角先把好处留给谁，自己少了哪个选项？",
+        "emotion": "自己还在犯难时，面对远方的人为什么要笑？能在一个画面里看到两边吗？",
+        "setup": "先交代哪一笔开销，才能让看起来最省事的办法行不通？",
+        "ending": "前景先让人误以为选了什么，放宽景别后露出的真实选择又添了什么困难？"
+      }
+    },
+    "viewpoint02": {
+      "label": "北往 · 第2集",
+      "check": "两人刚说好一心赶路，遇到意外时谁会第一个破例？",
+      "sources": [
+        "HBW2"
+      ],
+      "checks_by_stage": {
+        "opening": "开头在桌面哪一处留空，稍后放进什么能让观众看懂计划？",
+        "motive": "两人为什么都怕耽搁，此时停下意味着要承担什么代价？",
+        "emotion": "从盯住前路到冲出画面，哪一个人的突然动作打破了短暂的松弛？",
+        "setup": "说好绝不做的事，遇到什么情况会破例？能用同一方向的入画和出画接起来吗？",
+        "ending": "行动已经开始，停在哪位目击者的反应上，下一集用什么痕迹补交结果？"
+      }
+    },
+    "viewpoint03": {
+      "label": "北往 · 第3集",
+      "check": "观众能分别说出求助者开出的条件和对方实际答应的事吗？",
+      "sources": [
+        "HBW3"
+      ],
+      "checks_by_stage": {
+        "opening": "换场后用哪两处痕迹补上结果，又让谁先抬头打量稍后要谈的东西？",
+        "motive": "一方想换来别人退开，另一方为什么宁愿留下继续问？",
+        "emotion": "从掩面低头到抬眼等答案，哪一次表情变化最值得切近？",
+        "setup": "开场被随口称赞的东西后来成了条件，哪件道具还提醒人先前付出的代价？",
+        "ending": "对方已经问到具体做法，同伴如何反应？哪些行动仍未发生？"
+      }
+    }
+  }
+}

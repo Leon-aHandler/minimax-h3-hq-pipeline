@@ -23,6 +23,8 @@ import flow_commercial_lint as commercial_lint
 import qa_media as qa
 from config_loader import REPO_ROOT, resolve_repo_path
 from dialogue_direction import flow_shot
+from film_school import flow_direction
+import kb_workflow
 
 
 SUPPORTED_ASPECT_RATIOS: dict[str, float] = {
@@ -184,6 +186,7 @@ def compile_plan(wf, refs, *, look_bible: dict[str, Any] | None = None):
         require(type(budget_cap) in (int, float) and math.isfinite(budget_cap) and budget_cap > 0, "Invalid budget_cap_credits")
 
     jobs, used = {}, set()
+    adviser = kb_workflow.Adviser()
     compile_with_lb = bool(wf.get("compile_with_look_bible")) and isinstance(look_bible, dict)
 
     for s in wf["shots"]:
@@ -233,6 +236,12 @@ def compile_plan(wf, refs, *, look_bible: dict[str, Any] | None = None):
                 last = u
 
         # Resolve once before hashing, for both simple and Look Bible prompts.
+        require("knowledge_review" not in s, "knowledge_review belongs to the local plan only")
+        request = s.get("knowledge", wf.get("knowledge"))
+        if "knowledge" in s:
+            s = dict(s)
+            del s["knowledge"]
+        s = flow_direction(s, wf.get("film"))
         s = flow_shot(s, wf.get("performance"))
         if compile_with_lb:
             prompt = commercial_lint.compile_flow_prompt(
@@ -251,6 +260,8 @@ def compile_plan(wf, refs, *, look_bible: dict[str, Any] | None = None):
         }
         spec["fingerprint"] = digest([spec, hash_refs])
         jobs[key] = {**s, **spec, "reference_files": images}
+        if sheet := kb_workflow.flow_review(adviser, request, jobs[key]):
+            jobs[key]["knowledge_review"] = sheet
 
     require(sum(e["frames"] for j in jobs.values() for e in j["edits"]) == wf["total_frames"],
             "Timeline total differs from total_frames")
@@ -647,10 +658,12 @@ def review(root, job, asr):
         detail.paste(img.crop((x, y, x + w, y + h)), ((i % 4) * w, (i // 4) * h))
     contact.save(output / "contact.jpg", quality=94)
     detail.save(output / "detail-100pct.png")
-    if job.get("performance_review"):
-        save(output / "performance-review.json", {
-            "input_sha256": r["sha256"], "shot": k, **job["performance_review"],
-        })
+    for kind in ("film", "performance", "knowledge"):
+        sheet = job.get(f"{kind}_review")
+        if sheet:
+            save(output / f"{kind}-review.json", {
+                **sheet, "input_sha256": r["sha256"], "shot": k,
+            })
     if asr:
         logs = [output / f"pass1-{engine}-blind.json" for engine in ("sensevoice", "whisper")]
         if not all(p.exists() and read(p)["input_sha256"] == r["sha256"] for p in logs):
@@ -710,10 +723,16 @@ def board(root, jobs, project_url):
         if status == "received":
             player = f'<video controls preload="metadata" playsinline src="takes/{k}.mp4"></video>'
         lines = "　".join(escape(t) for e in j["edits"] for _, _, t in e.get("subs", []))
+        film_review = ""
+        if sheet := j.get("film_review"):
+            checks = "".join(f"<li>{escape(c)}</li>" for c in sheet["checks"])
+            sources = "、".join(escape(s) for s in sheet["sources"])
+            film_review = (f"<details><summary>分镜复核</summary><ul>{checks}</ul>"
+                           f"<small>知识库来源　{sources}</small></details>")
         rows.append(f"""<article><div class="imgs">{player}{''.join(figs)}</div><section>
 <small>{k}　/　{first/fps:05.2f} – {frames/fps:05.2f} 秒　·　计划生成 {j['seconds']} 秒{escape(take_badge)}</small>
 <h2>{escape(j['title'])} <span class="{status}">{labels[status]}</span></h2>
-<strong>{lines or '无对白'}</strong><p>{escape(j.get('check',''))}</p>
+<strong>{lines or '无对白'}</strong><p>{escape(j.get('check',''))}</p>{film_review}{kb_workflow.board_section(j.get("knowledge_review"))}
 <details><summary>查看提示词</summary><textarea readonly id="p{k}">{escape(j['prompt'])}</textarea>
 <button onclick="copyPrompt(this,'p{k}')">复制提示词</button> <a href="prompts/{k}.txt">打开文本</a></details>
 </section></article>""")
@@ -776,7 +795,13 @@ def prepare(root, wf, jobs, *, clean_refs: bool = False):
     root.mkdir(parents=True, exist_ok=True)
     previous = root / "plan.json"
     if previous.exists():
-        require(read(previous)["workflow_hash"] == digest(wf), "Run already has a different plan. Use a new --run.")
+        previous_plan = read(previous)
+        require(previous_plan["workflow_hash"] == digest(wf), "Run already has a different plan. Use a new --run.")
+        # A knowledge-base refresh must not rewrite an existing shot's evidence.
+        for key, job in jobs.items():
+            old = previous_plan["jobs"].get(key, {})
+            if old.get("fingerprint") == job["fingerprint"] and "knowledge_review" in old:
+                jobs[key] = dict(job, knowledge_review=old["knowledge_review"])
     for j in jobs.values():
         require(state(root, j)[0] != "changed", "Existing references changed. Use a new --run.")
     if clean_refs:

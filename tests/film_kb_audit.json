@@ -1,0 +1,22 @@
+[
+  {"id":"Z001","split":"audit","category":"编剧","query":"《家里家外》导演提到一段戏至少要兼顾两项，具体是从哪几项里挑？","source":"2026-12-23-红果精品对照.md","evidence":["杨科南","情节、情感、趣味、共鸣","至少两项"],"source_line":17},
+  {"id":"Z002","split":"audit","category":"开场","query":"裁缝铺开场想让观众感到机会快没了，不打倒计时字幕，搬家车能怎么拍？","source":"02-开场设计库.md","evidence":["搬家车关了一扇后门","只剩一趟"],"source_line":78},
+  {"id":"Z003","split":"audit","category":"调度","query":"把 Flow 插镜接到上一镜时，手伸过来的方向反了，直接水平翻转有什么问题？","source":"03-导演与场面调度.md","evidence":["先判断它是不是母亲的手","文字、衣襟和阴影"],"source_line":35},
+  {"id":"Z004","split":"audit","category":"摄影","query":"镜头推近以后只是脸变大，怎么改才能让推镜多交代点信息？","source":"04-摄影与镜头语言.md","evidence":["从可选择的几样物件","人物选中的一件","试固定机位"],"source_line":16},
+  {"id":"Z005","split":"audit","category":"选材","query":"《一双手闯出一片天》想挑一小场先试，王铁柱的哪段戏好拍，哪段暂时别碰？","source":"2026-11-07-选本阅读补充.md","evidence":["饭桌上拒绝让出名额","车间吊装事故","不宜首试"],"source_line":13},
+  {"id":"Z006","split":"audit","category":"精确参数","query":"《长亭送别》v2 的字幕用什么字体，多大字号，离底边多少？","source":"剪辑声音与验收.md","evidence":["微软雅黑","34 px","底边距 90 px"],"source_line":18},
+  {"id":"Z007","split":"audit","category":"剪辑","query":"《凤印归来》r3 怎样调整守卫的反应镜头，让供词和反击衔接更紧？","source":"剪辑声音与验收.md","evidence":["守卫反应移到S08揭示正诏之后","S06供词直接接S08反击"],"source_line":46},
+  {"id":"Z008","split":"audit","category":"试拍判断","query":"《灯灭以后》B3 里明明写了走近车辆，为什么成片只看到提箱和放箱？","source":"2026-12-06-H3本地部署对照与画质试拍方案.md","evidence":["首画面人物已经在尾门近旁","缺少提示词要求的走近车辆动作"],"source_line":19},
+  {"id":"Z009","split":"audit","category":"精确参数","query":"岚图汽车年末征集的三条候选片，首轮九个镜头重跑了几次，整卡峰值范围多少？","source":"岚图汽车-年末征集三条候选片-2026-12-06.md","evidence":["重跑 0 次","11,446–11,584 MiB"],"source_line":17},
+  {"id":"Z010","split":"audit","category":"声音","query":"《合照少了谁》和《灯灭以后》用的真人录音出自哪两套普通话词句包？","source":"岚图梦想家-两条全新故事与真人录音-2026-12-05.md","evidence":["Shtooka","2010 包","2006 包"],"source_line":12},
+  {"id":"Z011","split":"audit","category":"无答案","query":"《家里家外》在红果上线第一周的平均完播率是多少？","abstain":true},
+  {"id":"Z012","split":"audit","category":"无答案","query":"《盛夏芬德拉》整部剧的实际制作预算里，摄影和灯光各花了多少钱？","abstain":true},
+  {"id":"Z013","split":"audit","category":"无答案","query":"《孔乙己》温酒那条试剪最终入选的是第几版，观众对它打了几分？","abstain":true},
+  {"id":"Z014","split":"audit","category":"无答案","query":"我们拍的《把灯留给你》在岚图年末征集活动里拿了什么奖？","abstain":true},
+  {"id":"Z015","split":"audit","category":"无答案","query":"《剪刀不称斤》的母女对手戏，现场排练时两名演员的身高差是多少？","abstain":true},
+  {"id":"Z016","split":"audit","category":"无答案","query":"《还是第一版吧》里周一问档位那句，配音演员叫什么名字？","abstain":true},
+  {"id":"Z017","split":"audit","category":"无答案","query":"H3 雨夜车内样片用相同参数连续跑十次，平均有几次口型合格？","abstain":true},
+  {"id":"Z018","split":"audit","category":"无答案","query":"本机 RTX 视频超分处理沈妙妙睁眼近景时，显卡平均功耗是多少瓦？","abstain":true},
+  {"id":"Z019","split":"audit","category":"无答案","query":"《凤印归来》r3 调整剪序后，和 r2 相比观众的平均观看时长提高了多少？","abstain":true},
+  {"id":"Z020","split":"audit","category":"无答案","query":"《长亭送别》v2 在手机外放和耳机两组听众里，哪组对白听清率更高？","abstain":true}
+]

@@ -68,3 +68,5 @@ $out = 'exports\film-v1'
 ## 代码维护
 
 `post_sources.py` 负责清单转换和选版，`post_delivery.py` 串联 `post_edit.py`、`post_color.py`、`post_audio.py`、`post_nle.py`、`post_qa.py`。历史的五个 `flow_*` 后期入口转发到上述实现，沿用原有数据格式和 `flow_edit_ir.v1` 标识。只需在共享实现维护后期算法。单独生成、提示词审核、Flow 积分与收片账本、H3 GPU 管理均沿用原入口。
+
+如需开启跨模型画质匹配、人脸校色与构图诊断、离线 ASR 字幕对齐、审片回退、音乐节奏建议、时域稳像/去闪烁、遮罩接入、声音精修、动态包装/封面与多画幅智能构图批处理，请加 `--v2` 或在清单顶层添加 `"v2": {...}`，详见 [共享智能后期 V2 使用说明](shared-post-v2.md)。

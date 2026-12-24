@@ -22,6 +22,8 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from h3_preflight import shot_warnings
 from dialogue_direction import h3_prompt
+from film_school import h3_direction
+from kb_workflow import h3_request
 
 
 _HAN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0002fa1f]")
@@ -200,6 +202,21 @@ def lint_h3_project(
     for idx, shot in enumerate(shots):
         sid = str(shot.get("id") or shot.get("shot_id") or f"S{idx + 1:02d}")
         prompt = str(shot.get("prompt") or "")
+        # Match build_graph's directive order. A lint pass needs no retrieval.
+        try:
+            prompt, _ = h3_request(prompt)
+        except ValueError as exc:
+            issues.append(_issue("H3_KNOWLEDGE_INVALID", "ERROR", sid, str(exc),
+                                 "核对开头的 @knowledge 行和检索设置。"))
+            prompt = re.sub(r"(?im)^[ \t]*@knowledge\b[^\r\n]*\r?\n?", "", prompt)
+        film_sheet = None
+        try:
+            prompt, film_sheet = h3_direction(prompt)
+        except ValueError as exc:
+            issues.append(_issue("H3_FILM_INVALID", "ERROR", sid, str(exc),
+                                 "核对首行 @film JSON、结构与节拍、开场、场面调度和镜头选择。"))
+            # Rejected metadata must not be counted as dialogue or section tags.
+            prompt = re.sub(r"(?im)^[ \t]*@film\b[^\r\n]*\r?\n?", "", prompt)
         try:
             prompt, _ = h3_prompt(prompt)
         except ValueError as exc:
@@ -350,6 +367,8 @@ def lint_h3_project(
             "hard_slop_hits": hard_hits,
             "soft_buzzword_count": len(soft_hits),
         })
+        if film_sheet:
+            per_shot_metrics[-1]["film_review"] = film_sheet
 
     n_shots = len(shots)
     if n_shots >= 4:

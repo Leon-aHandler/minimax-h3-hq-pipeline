@@ -1,0 +1,141 @@
+{
+  "name": "别裁右边 EP02 · 她认得那条围巾",
+  "structure": "serial",
+  "story": {
+    "goal": "女儿把另一份加洗的照片交给母亲，希望她也能认出角落里的父亲。",
+    "obstacle": "母亲没戴眼镜，辨不清举相机的人脸。女儿差一点就要替她说出答案。",
+    "cost": "拿手机放大照片时，女儿又一次把自己放到了镜头背后。",
+    "payoff": "母亲从针线筐拿出旧围巾。一个自己织错的针脚，比认脸更能确定那是谁。",
+    "next_question": "母亲邀女儿一起入镜。谁来替母女拍这张新照片？"
+  },
+  "setting": "Live action vertical 9:16. In the same modest family sitting room, Mother is a silver-haired woman in a slate blue cardigan at screen left. Daughter, the customer in a cream sweater in her thirties, stays to the right. Soft window daylight from the left. The old matte print shows both women and the tiny reflection of a red-scarfed photographer at the extreme right. Mother sits on the left end of an ivory bench behind a low table. A small sewing basket by her left elbow holds a folded faded red wool scarf with one ivory stitch. No glasses. Daughter stands on the right with a dark phone in her pocket.",
+  "ambience": "Quiet room tone and a distant street hum.",
+  "voices": {
+    "Mother": "older female voice, gentle, unhurried, dry humor",
+    "Daughter": "adult female voice, low and clear, speaking to someone beside her"
+  },
+  "look_bible": {
+    "optical_profile": {
+      "delivery_aspect_ratio": "9:16",
+      "lens_family": "spherical",
+      "focal_lengths_mm": [
+        35,
+        50,
+        85
+      ]
+    },
+    "lighting_rules": {
+      "motivated_sources": [
+        "Soft daylight from a high window to the left"
+      ],
+      "negative_fill_policy": "Keep the right wall in shade and the matte print free of surface glare."
+    },
+    "color_script": [
+      {
+        "shot_ids": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05"
+        ],
+        "dominant_60": "warm ivory",
+        "secondary_30": "slate blue",
+        "accent_10": "One faded red wool scarf and its tiny counterpart in the old print"
+      }
+    ]
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "title": "第二份",
+      "framing": "Locked 35mm showing both profiles across the near corner of the table. The print is upright to Mother.",
+      "film": {
+        "beat": "want",
+        "staging": "handover",
+        "camera": "pair",
+        "benchmark": "viewpoint03",
+        "action": "Daughter slides the second copy across the table until it rests under Mother's open hand.",
+        "opening": "promise"
+      },
+      "sound": "A matte page slides across wood.",
+      "check": "以第一集留下的完整右缘交代加洗结果。先看移交，不复述上集对白。",
+      "edit_frames": 72
+    },
+    {
+      "id": "S02",
+      "title": "脸看不清",
+      "framing": "Locked 50mm on Mother with the print on the table below her. The bench has an empty place on her right.",
+      "film": {
+        "beat": "block",
+        "staging": "listen",
+        "camera": "medium",
+        "benchmark": "family02",
+        "action": "Mother narrows her eyes at the right corner and turns toward Daughter without lifting the print."
+      },
+      "sound": "A sleeve brushes the table.",
+      "check": "先眯眼再求助。母亲能辨认颜色，尚未看清人脸。",
+      "speech": {
+        "speaker": "Mother",
+        "line": "没戴眼镜，脸看不清。",
+        "aim": "ask for help without spoiling the surprise",
+        "stress": "脸"
+      }
+    },
+    {
+      "id": "S03",
+      "title": "替她放大",
+      "framing": "Locked 35mm from beside Mother. Her cheek is near screen left, Daughter across the table at right, the print between them.",
+      "film": {
+        "beat": "choose",
+        "staging": "depth",
+        "camera": "deep",
+        "benchmark": "family01",
+        "action": "Daughter raises her dark phone horizontally above the print to magnify it. Mother looks past the phone at Daughter."
+      },
+      "sound": "A soft rustle of cloth.",
+      "check": "替母亲解决看不清的问题，也让自己藏到了手机后面。屏幕朝自己，母亲看人，不看屏幕。",
+      "edit_frames": 84
+    },
+    {
+      "id": "S04",
+      "title": "我织错的一针",
+      "framing": "Locked 85mm looking down at the basket rim and the print on the table. Keep the phone outside this angle.",
+      "film": {
+        "beat": "payoff",
+        "staging": "prop",
+        "camera": "insert",
+        "benchmark": "viewpoint01",
+        "action": "Mother lifts the folded red scarf out of the basket, resting one thumb by the pale stitch as the scarf comes alongside the print."
+      },
+      "sound": "A wool fold settles.",
+      "check": "大红围巾和照片里的小红角同时可见。错针只在实物上，不在原照里添加细节。声音来自镜外的母亲。",
+      "speech": {
+        "speaker": "Mother",
+        "line": "你爸这条，我织错了一针。",
+        "aim": "recognize something intimate with quiet amusement",
+        "stress": "一针"
+      }
+    },
+    {
+      "id": "S05",
+      "title": "也拍到你",
+      "framing": "Locked 50mm past Daughter's shoulder and the soft edge of her phone toward Mother. The red scarf now lies on the table.",
+      "film": {
+        "beat": "echo",
+        "staging": "witness",
+        "camera": "ots",
+        "benchmark": "vertical03",
+        "action": "Mother looks at the person behind the phone and pats the empty place on her right once."
+      },
+      "sound": "One soft pat on fabric.",
+      "check": "停在邀请。留住空位和女儿还在画外的身体，不替她答应。",
+      "speech": {
+        "speaker": "Mother",
+        "line": "这回，你也进来。",
+        "aim": "invite her daughter into the picture",
+        "stress": "也"
+      }
+    }
+  ]
+}

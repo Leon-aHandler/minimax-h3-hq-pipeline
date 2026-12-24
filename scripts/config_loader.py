@@ -42,8 +42,11 @@ def resolve_repo_path(value: str | Path) -> Path:
 def resolve_binary(value: str, fallback_name: str) -> Path:
     """Resolve an executable from config path or system PATH."""
     candidate = Path(value)
-    if candidate.is_file():
-        return candidate
+    try:
+        if candidate.is_file():
+            return candidate
+    except OSError:
+        pass
     located = shutil.which(value) or shutil.which(fallback_name)
     if located:
         return Path(located)

@@ -1,0 +1,180 @@
+{
+  "aspect_ratio": "9:16",
+  "width": 810,
+  "fps": 24,
+  "total_frames": 720,
+  "clips": [
+    {
+      "id": "H01",
+      "engine": "h3",
+      "scene_id": "OFFICE",
+      "src": "../../runtime/ep03-test01/takes/01.mp4",
+      "sha256": "fc7cde480a5ea74a5e1eb432ec9e119c5091136788eaf9df08bd8745cf568bc7",
+      "in_frame": 26,
+      "out_frame": 123,
+      "frames": 84,
+      "fit": "crop",
+      "has_dialogue": true,
+      "speaker": "周一",
+      "subs": [
+        [
+          1.4166667,
+          2.4583333,
+          "零"
+        ],
+        [
+          2.5416667,
+          5.125,
+          "开几档能让他们早点开完会？"
+        ]
+      ]
+    },
+    {
+      "id": "FA-reply",
+      "engine": "flow",
+      "scene_id": "OFFICE",
+      "src": "../../runtime/ep03-flow01/takes/A.mp4",
+      "sha256": "90f7c65a8c0bfd17200d943febf4846583b2899a9c67c6610bfb603bd0b1523c",
+      "in_frame": 96,
+      "out_frame": 192,
+      "frames": 82,
+      "fit": "crop",
+      "has_dialogue": true,
+      "speaker": "零",
+      "subs": [
+        [
+          4.91,
+          5.55,
+          "一档"
+        ],
+        [
+          5.63,
+          7.97,
+          "里面一小时，外面一分钟。"
+        ]
+      ]
+    },
+    {
+      "id": "H08",
+      "engine": "h3",
+      "scene_id": "OFFICE",
+      "src": "../../runtime/ep03-test01/takes/08.mp4",
+      "sha256": "98f6be2ed916127209c4a5943651f740c06ca01cab26560b11201c2cdf8879a3",
+      "in_frame": 14,
+      "out_frame": 118,
+      "frames": 79,
+      "fit": "crop",
+      "has_dialogue": true,
+      "speaker": "经理",
+      "subs": [
+        [
+          0.7083333,
+          2.2916666,
+          "这个蓝吧"
+        ],
+        [
+          2.7083333,
+          4.9166666,
+          "感觉还是差点意思。"
+        ]
+      ]
+    },
+    {
+      "id": "H03",
+      "engine": "h3",
+      "scene_id": "OFFICE",
+      "src": "../../runtime/ep03-test01/takes/03.mp4",
+      "sha256": "8dbf119a31dd98d8de193da466920b145822bb66fef5e36840d65ac6cce6667e",
+      "in_frame": 15,
+      "out_frame": 141,
+      "frames": 106,
+      "fit": "crop",
+      "has_dialogue": true,
+      "speaker": "经理",
+      "subs": [
+        [
+          2.3333333,
+          4.2916666,
+          "哎，周一"
+        ],
+        [
+          4.5,
+          5.875,
+          "这什么东西啊？"
+        ]
+      ]
+    },
+    {
+      "id": "H04",
+      "engine": "h3",
+      "scene_id": "OFFICE",
+      "src": "../../runtime/ep03-test01/takes/04.mp4",
+      "sha256": "8b8af1a642621dd2ae0e2a842893240381c23f0701999d040f2f694758a004a0",
+      "in_frame": 13,
+      "out_frame": 105,
+      "frames": 72,
+      "fit": "crop",
+      "has_dialogue": true,
+      "speaker": "周一",
+      "subs": [
+        [
+          0.625,
+          3.9583333,
+          "哦，新买的加湿器。"
+        ]
+      ]
+    },
+    {
+      "id": "H07",
+      "engine": "h3",
+      "scene_id": "OFFICE",
+      "src": "../../runtime/ep03-test01/takes/07.mp4",
+      "sha256": "8b55bb3ac07e49db96481fbdfd735f3cf49abac3cc678f4e1d98f400cbb5d219",
+      "in_frame": 30,
+      "out_frame": 112,
+      "frames": 31,
+      "fit": "crop",
+      "has_dialogue": false
+    },
+    {
+      "id": "H05",
+      "engine": "h3",
+      "scene_id": "OFFICE",
+      "src": "../../runtime/ep03-test01/takes/05.mp4",
+      "sha256": "116eb656131cb880945276839f1486c8bdae5c7f891b292624f423afdfe07c57",
+      "in_frame": 4,
+      "out_frame": 134,
+      "frames": 125,
+      "fit": "crop",
+      "has_dialogue": true,
+      "speaker": "经理",
+      "subs": [
+        [
+          0.625,
+          1.7083333,
+          "早该买了。"
+        ]
+      ]
+    },
+    {
+      "id": "H06",
+      "engine": "h3",
+      "scene_id": "OFFICE",
+      "src": "../../runtime/ep03-test01/takes/06.mp4",
+      "sha256": "9d571c58955f0f0a3d40272dd2190108e270e539f661ee00ae288ef3a5db7f79",
+      "in_frame": 0,
+      "out_frame": 141,
+      "frames": 141,
+      "fit": "crop",
+      "has_dialogue": false
+    }
+  ],
+  "post": {
+    "color_match": false,
+    "optical_preset": null,
+    "clean_veo": false,
+    "upscale_vsr": false,
+    "subtitle_style": "douyin_safe_9x16",
+    "audio_profile": "cinema_streaming"
+  }
+}
