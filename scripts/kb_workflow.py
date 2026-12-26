@@ -8,6 +8,7 @@ import os
 import re
 
 import knowledge_creation as creation
+import drama_hooks
 
 
 # Checks are stable, authored questions. Retrieved text is evidence, never executable.
@@ -56,7 +57,9 @@ def h3_request(text):
         raise ValueError("Place one @knowledge directive before @film and @performance")
     raw = headers[0].group(1).strip()
     config = json.loads(raw) if raw.startswith(("{", "[", '"')) or raw in ("true", "false") else raw or True
-    if config is not False:
+    if isinstance(config, dict) and set(config) == {"hooks"}:
+        drama_hooks.options(config["hooks"])
+    elif config is not False:
         _settings(
             config, ["production"], "create"
         )  # Also validate in the H3 linter without opening the index.
@@ -232,6 +235,10 @@ class Adviser:
         """Resolve once before hashing. An explicit question is still a read-only review."""
         if request is False or request is None:
             return shot["prompt"], None
+        config = shot.get("hooks", True)
+        if isinstance(request, dict) and set(request) == {"hooks"}:
+            config = request["hooks"]
+            request = True
         if request is not True:
             sheet = self.review(request, engine, shot)
             return creation.apply(shot, engine, sheet, None), sheet
@@ -244,7 +251,8 @@ class Adviser:
                 and not creation.matches(creation.scene_text(shot["prompt"]), creation.MULTI)):
             focus = self.review({"stage": "production", "query": creation.FOCUS_QUERY}, engine, shot)
             sheet["items"].extend(focus["items"])
-        return creation.apply(shot, engine, sheet, choices), sheet
+        prompt = creation.apply(shot, engine, sheet, choices)
+        return drama_hooks.apply(self, shot, engine, prompt, sheet, config), sheet
 
 
 def _h3_shot(nodes):
@@ -332,6 +340,14 @@ def board_section(review):
     parts = [
         "<details><summary>本地知识复核</summary><small>以下证据为制订计划时保存的版本，复用前请核对当前状态。</small>"
     ]
+    hooks = review.get("hooks") or {}
+    if hooks.get("enabled"):
+        parts.append(f"<p>短剧钩子 · {escape(hooks['role'])}</p>")
+        for cue in hooks["cues"]:
+            parts.append(f"<p>{cue['start']:g}–{cue['end']:g} 秒 · {escape(cue['channel'])} "
+                         f"· {escape(cue['ref'])} · {escape(cue['direction'])}</p>")
+        for check in hooks["checks"]:
+            parts.append(f"<small>{escape(check['message'])}</small>")
     for change in review.get("applied", []):
         parts.append(f"<p>已应用 {escape(change['ref'])} · {escape(change['direction'])}</p>")
     for check in review.get("checks", []):

@@ -186,7 +186,7 @@ def verify(work):
     raw = read("examples/dialogue-h3.txt")
     marked = "@film " + json.dumps(FILM) + "\n" + raw
     before = build_graph(*DIMS, "@knowledge false\n" + marked)
-    graph = build_graph(*DIMS, marked)
+    graph = build_graph(*DIMS, '@knowledge {"hooks":false}\n' + marked)
     base_plan, plan = preflight(before), preflight(graph)
     require("knowledge_review" not in base_plan, "Unexpected H3 review when disabled")
     require(payload(before) == payload(graph), "H3 serialized graph changed")
@@ -198,7 +198,7 @@ def verify(work):
 
     wf = dict(json.loads(read("examples/dialogue-flow.json")), film=FILM)
     old = flow.compile_plan(dict(wf, knowledge=False), ROOT)["desk"]
-    enabled = wf
+    enabled = dict(wf, hooks=False)
     jobs = flow.compile_plan(enabled, ROOT)
     job = jobs["desk"]
     require("knowledge_review" not in old, "Unexpected Flow review when disabled")

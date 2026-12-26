@@ -10,6 +10,7 @@ import post_edit
 import post_nle
 import post_qa
 import kb_workflow
+import post_hooks
 from post_sources import prepare, read as _read_timeline
 from post_v2_media import normalize_v2_config
 from qa_media import file_hash
@@ -42,7 +43,11 @@ def deliver(timeline, out_dir, *, name="Film", check=False, test=False,
     out_dir = out_dir.resolve()
     post_edit._validate_stem_name(name)
     edl = prepare(timeline)
-    knowledge = kb_workflow.post_review(edl)
+    knowledge = kb_workflow.post_review(dict(edl))
+    hooks = post_hooks.prepare(edl)
+    edl = post_hooks.media_edl(edl)
+    if check or test:
+        post_hooks.preview(hooks)
     origins = [clip["origin"] for clip in edl["clips"]]
     sources = {item["path"]: item["sha256"] for origin in origins
                for item in (origin, origin.get("video_override")) if item}
@@ -55,7 +60,7 @@ def deliver(timeline, out_dir, *, name="Film", check=False, test=False,
     # Reserve one fresh directory per delivery. No existing film, report or draft is overwritten.
     post_edit.conform(timeline, out_dir, check=True, **options)
     out_dir.mkdir(parents=True, exist_ok=False)
-    post_edit.conform(timeline, out_dir, **options)
+    post_edit.conform(timeline, out_dir, hook_report=hooks, **options)
     ir = out_dir / f"{name}.edit_ir.json"
     nle = out_dir / "NLE"
     result = post_nle.export_all(ir, nle, validate=True)
@@ -64,11 +69,14 @@ def deliver(timeline, out_dir, *, name="Film", check=False, test=False,
     qc = post_qa.run_delivery_qa(ir, out_dir / "QC", nle_dir=nle, baseline_path=baseline,
                                 run_asr=asr, strict=strict)
     kb_workflow.save_post_review(knowledge, out_dir)
+    post_hooks.save(hooks, out_dir)
     changed = [path for path, digest in sources.items() if file_hash(Path(path)) != digest]
     ok = bool(qc["ok"] and result["validation"]["ok"] and not changed)
     summary = dict(ok=ok, project_name=name, edit_ir=ir.name, qc="QC/qc_report.json",
                    nle="nle_validation.json", sources=sources, changed_sources=changed,
                    master_sha256=file_hash(out_dir / f"{name}.mp4"))
+    if hooks is not None:
+        summary["drama_hooks"] = "QC/drama-hooks.json"
     (out_dir / "delivery.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     for item in qc["warnings"]:

@@ -24,6 +24,7 @@ import numpy as np
 
 import post_color
 import post_edit
+import post_hooks
 import post_nle
 import post_qa
 from post_sources import prepare
@@ -170,6 +171,7 @@ def run_shared_v2_analysis_and_clip_pipeline(
     work_media_dir: Path,
     evidence_dir: Path,
     persist_media: bool = True,
+    hook_report=None,
 ) -> dict[str, Any]:
     """Run ONE shared V2 analysis & per-clip processing pass reused by primary + all variants."""
     started = time.perf_counter()
@@ -376,7 +378,9 @@ def run_shared_v2_analysis_and_clip_pipeline(
         base_dir=base_dir,
         captions_report=captions_report,
         motion_by_clip=motion_by_id,
+        protected_clips=post_hooks.protected(hook_report),
     )
+    post_hooks.mark_holds(hook_report, rhythm_report)
     if rhythm_report.get("mode") == "apply" and rhythm_report.get("applied"):
         updated_edl = rhythm_report["edl"]
         # Re-trim accepted_frames if rhythm safely shifted any cut boundary (within same source clip)
@@ -607,7 +611,8 @@ def _deliver_single_variant(
     shared: dict[str, Any],
 ) -> dict[str, Any]:
     """Render one full variant (master, clean, SRT/ASS, 4 stems, edit_ir, NLE, QC, delivery.json)."""
-    post_edit.conform(timeline, variant_dir, name=name, profile="pro", prepared_edl=variant_edl)
+    hooks = deepcopy(shared.get("hook_report"))
+    post_edit.conform(timeline, variant_dir, name=name, profile="pro", prepared_edl=variant_edl, hook_report=hooks)
     ir = variant_dir / f"{name}.edit_ir.json"
     ir_doc = json.loads(ir.read_text(encoding="utf-8-sig"))
 
@@ -669,6 +674,9 @@ def _deliver_single_variant(
         "qc_warnings": qc["warnings"],
         "nle_errors": nle_result["validation"]["errors"],
     }
+    if hooks is not None:
+        post_hooks.save(hooks, variant_dir)
+        summary["drama_hooks"] = "QC/drama-hooks.json"
     if not variant_meta["is_primary"]:
         write_json(variant_dir / "delivery.json", summary)
     return {
@@ -703,6 +711,10 @@ def deliver_v2(
     if eff_v2 is None:
         raise ValueError("V2 configuration is disabled")
 
+    hooks = post_hooks.prepare(edl, eff_v2)
+    edl = post_hooks.media_edl(edl)
+    if check or test:
+        post_hooks.preview(hooks)
     origins = [clip["origin"] for clip in edl["clips"]]
     sources = {
         item["path"]: item["sha256"]
@@ -760,7 +772,9 @@ def deliver_v2(
         work_media_dir=v2_media_dir,
         evidence_dir=v2_evidence_dir,
         persist_media=True,
+        hook_report=hooks,
     )
+    shared["hook_report"] = hooks
 
     variants = resolve_variant_specs(shared["edl"], eff_v2)
     variant_results: list[dict[str, Any]] = []

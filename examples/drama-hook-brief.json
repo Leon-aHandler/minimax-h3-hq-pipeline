@@ -1,0 +1,44 @@
+{
+  "name": "末班车之前",
+  "brief": "两难选择。哥哥要去赶末班车，开场当面受阻，先让观众看到按住车票的手，再揭开妹妹执意留人的原因。交接钥匙时回收。",
+  "story": {
+    "hook_question": "妹妹为什么按住哥哥的车票？哥哥看见什么才决定留下？",
+    "goal": "哥哥想赶上末班车。",
+    "obstacle": "妹妹按住了车票。",
+    "cost": "留下守店就会错过末班车。",
+    "payoff": "看见妹妹包扎的指尖后，哥哥放下车票，接过店门钥匙。",
+    "next_question": "哥哥接过钥匙后，妹妹能放心离开吗？"
+  },
+  "setting": "Vertical 9:16. An adult brother stands left of the counter, his adult sister on the right in the same repair shop at dusk.",
+  "ambience": "Quiet workshop room tone.",
+  "voices": {
+    "Brother": "a low, restrained Mandarin voice"
+  },
+  "moments": {
+    "goal": {
+      "action": "双人中景，哥哥伸手取票，妹妹在柜台上突然按住车票，拦住他的手。",
+      "sound": "A soft tap as the palm hits the paper."
+    },
+    "obstacle": {
+      "action": "妹妹停住手，哥哥望向店外。",
+      "sound": "A bus horn in the distance."
+    },
+    "clue": {
+      "action": "手部特写，妹妹松开车票，露出包扎的指尖。",
+      "sound": "A single quiet paper rustle."
+    },
+    "decision": {
+      "action": "哥哥收回手，把车票压在工具盒下。",
+      "speech": {
+        "speaker": "Brother",
+        "line": "你去吧，今天我守店。",
+        "aim": "let his sister rest",
+        "stress": "我"
+      }
+    },
+    "payoff": {
+      "action": "妹妹把店门钥匙放进哥哥手里，松开手掌。",
+      "sound": "The two keys click softly together."
+    }
+  }
+}

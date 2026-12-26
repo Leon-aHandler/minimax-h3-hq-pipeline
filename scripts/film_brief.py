@@ -134,12 +134,13 @@ def _ordered(project, picker):
     return beats
 
 
-def draft(source):
+def draft(source, *, picker=None):
     """Resolve missing direction while preserving explicit shot order, action and dialogue."""
     project = deepcopy(source)
     if not isinstance(project.get("brief", ""), str) or not isinstance(project.get("setting"), str):
         raise ValueError("Provide a setting and optional text brief")
-    picker = Selection()
+    if picker is None:
+        picker = Selection()
     beats = _ordered(project, picker)
     project.setdefault("ambience", "Natural location ambience.")
     actions = {}

@@ -1,0 +1,1121 @@
+{
+  "schema": "film-kb/v2",
+  "cards": [
+    {
+      "id": "DH-TAXONOMY",
+      "title": "三类钩子如何共用一个问题",
+      "stage": "opening",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "先写观众要追问的事，再决定谁先提供证据。让剧情交代谁想拿车票，画面显示另一只手压住票，听觉只突出纸张停住那一响。一个节拍优先保留一个主问题，其余通道可以补证或留白。放到动作结束，试看片的人能否复述同一处阻力？",
+      "tags": [
+        "短剧钩子",
+        "剧情钩子",
+        "视觉钩子",
+        "听觉钩子",
+        "分类",
+        "密度"
+      ],
+      "conditions": "新场景、片头和情节转折，人物目标与阻力已知。",
+      "exclude": "没有合适声源时保留现场原声，别为凑齐三类提示硬加事件。",
+      "film": {
+        "module": "taxonomy"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "examples/knowledge-brief.json"
+      ]
+    },
+    {
+      "id": "DH-CLUE",
+      "title": "物件异常带出视觉悬念",
+      "stage": "camera",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众先看出哪里不对。先交代人物在抢车票，等按住票的手指移开，才让包扎痕迹进入清晰区。保留这个细节与当事人的空间关系，让下一次选择解释它。静音看片，观众能指出新出现的证据吗？",
+      "tags": [
+        "短剧钩子",
+        "视觉钩子",
+        "物件异常",
+        "线索",
+        "插镜",
+        "细节"
+      ],
+      "conditions": "剧本有已知物件、异常细节与后续解释，可配合 beats.clue 或 camera.insert。",
+      "exclude": "画面已满、关键物件不在素材中或伤因尚未设定时不补造证据。",
+      "film": {
+        "module": "taxonomy"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "examples/knowledge-brief.json"
+      ]
+    },
+    {
+      "id": "DH-OBSTACLE",
+      "title": "行动受阻形成开场冲突",
+      "stage": "opening",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众看懂谁想做什么，为什么没做成。先给取票动作留出方向，再让另一只手挡住去路，接触点放在两种画幅都保得住的区域。保留手停住后的短反应。停在第一次接触，能看出谁在阻止谁吗？",
+      "tags": [
+        "短剧钩子",
+        "视觉钩子",
+        "剧情钩子",
+        "当面受阻",
+        "动作冲突",
+        "开场"
+      ],
+      "conditions": "两个角色、同一目标物和可见阻力，适合 openings.friction。",
+      "exclude": "动机没有冲突时不强加对抗，不用响声掩饰接触点出画。",
+      "film": {
+        "module": "taxonomy"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "examples/knowledge-brief.json"
+      ]
+    },
+    {
+      "id": "DH-DEADLINE",
+      "title": "用有限机会制造时间压力",
+      "stage": "story",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众担心角色来不及。明确剩下的唯一机会，让已经设定的关门动作或远处发车提示与人物迟疑相接。回到人物手上，展示继续或放弃。去掉倒计时字幕，还能判断拖延会失去什么吗？",
+      "tags": [
+        "短剧钩子",
+        "剧情钩子",
+        "倒计时",
+        "末班车",
+        "机会将尽",
+        "时限"
+      ],
+      "conditions": "剧本已有期限与错过的后果，适配 structures.deadline 和 openings.timer。",
+      "exclude": "没有期限就不造催促音，不额外生成倒计时数字或播报。",
+      "film": {
+        "module": "taxonomy"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json"
+      ]
+    },
+    {
+      "id": "DH-PAYOFF",
+      "title": "让原物件兑现前面的悬念",
+      "stage": "story",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众确认早先的阻力已经改变结果。车票被压住之后，哥哥把票留在工具盒下，妹妹才交出店门钥匙。收住多余解说，保留交接完成的一瞬。回看第一镜，能说出谁最终留下、依据是什么吗？",
+      "tags": [
+        "短剧钩子",
+        "剧情钩子",
+        "伏笔回收",
+        "兑现",
+        "道具接力",
+        "情绪"
+      ],
+      "conditions": "前面已建立一条可回答的问题，当前节拍允许兑现，适合 beats.payoff。",
+      "exclude": "后续仍要隐藏结果时保留悬念，不能提前替角色作决定。",
+      "film": {
+        "module": "taxonomy"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "examples/knowledge-brief.json"
+      ]
+    },
+    {
+      "id": "DH-END",
+      "title": "在结尾留下有后果的新问题",
+      "stage": "story",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "先让观众看见本集选择付出的代价，再停在一个已经铺垫的新后果上。比如人物交了钥匙，先前约好的敲门声却再次响起。把新疑问和下一集承担解释的情节写在一起。若说不出下次如何回应，删掉追加的悬念。",
+      "tags": [
+        "短剧钩子",
+        "剧情钩子",
+        "结尾钩子",
+        "悬念",
+        "追更",
+        "后果"
+      ],
+      "conditions": "连载剧情，已有本集收束及下一段的因果联系。",
+      "exclude": "独立短片或用户指定闭合结尾时不另立疑问，不砍掉现有答案。",
+      "film": {
+        "module": "taxonomy"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json"
+      ]
+    },
+    {
+      "id": "DH-QUESTION",
+      "title": "对白钩子用一个问句锁定未知",
+      "stage": "acting",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众和听者同时等一个回答。沿用原句，只在真正未知的词上落一次重音，句尾留给对手的视线或动作。关键名词附近让伴随声后退。闭眼听一遍，能说清问了谁、在等什么吗？",
+      "tags": [
+        "短剧钩子",
+        "听觉钩子",
+        "对白钩子",
+        "疑问",
+        "问句",
+        "回答"
+      ],
+      "conditions": "原台词确有提问和答复空间，适合 rules.objective、rules.stress。",
+      "exclude": "独白、陈述、无声镜头不自动改成疑问，不能增写对方回答。",
+      "film": {
+        "module": "dialogue"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/dialogue.json",
+        "docs/dialogue-direction.md"
+      ]
+    },
+    {
+      "id": "DH-IDENTITY",
+      "title": "对白钩子用称呼揭露身份",
+      "stage": "acting",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众重新判断人物地位。保留原句里与先前待遇不符的称呼，让发话者自然说出，在听者收手或转身时交代它指向谁。盲听检查称呼是否听清，静音看对手反应是否晚于称呼。",
+      "tags": [
+        "短剧钩子",
+        "身份揭露",
+        "称呼",
+        "身份反转",
+        "对白钩子"
+      ],
+      "conditions": "情节中已有身份落差，称呼与指代清晰。",
+      "exclude": "不能添加新称谓、职务或旁白，暂未揭晓时不泄露身份。",
+      "film": {
+        "module": "dialogue"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "knowledge/dialogue.json"
+      ]
+    },
+    {
+      "id": "DH-RELATION",
+      "title": "对白钩子改变既有关系",
+      "stage": "acting",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让一句话改写观众对两人关系的判断。把关系词和否定词连在原句内说完整，接听者原有的退让或停顿。回放时把前一场的旧称谓和这一句对照，确认关系变化有依据。",
+      "tags": [
+        "短剧钩子",
+        "关系颠覆",
+        "称谓",
+        "身世",
+        "关系反转",
+        "对白钩子"
+      ],
+      "conditions": "原台词直接确认或推翻已建立的关系。",
+      "exclude": "疑似误会不能按事实揭露，不许在否定词前剪断或改口型。",
+      "film": {
+        "module": "dialogue"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/dialogue.json",
+        "docs/dialogue-direction.md"
+      ]
+    },
+    {
+      "id": "DH-WARNING",
+      "title": "危险警告压住即将发生的动作",
+      "stage": "acting",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众担心警告来得太迟。在原有危险动作完成之前把警示动词说清，对方听到才停手。选择贴近说话距离的急促气口，避开撞击瞬间。逐帧复核先警告、后反应的顺序。",
+      "tags": [
+        "短剧钩子",
+        "危机警告",
+        "对白钩子",
+        "危险",
+        "紧迫"
+      ],
+      "conditions": "画面或前文已建立风险，原词含明确警示。",
+      "exclude": "角色本来听不见时不安排回应，不凭空加喊叫、危险物或警报。",
+      "film": {
+        "module": "dialogue"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/dialogue.json",
+        "docs/dialogue-direction.md"
+      ]
+    },
+    {
+      "id": "DH-ORDER",
+      "title": "反常命令引出动机之谜",
+      "stage": "acting",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众追问为什么偏偏不能做这件事。保持命令原句，将重音留给被禁止的动作。给听者留出克制冲动的可见反应。回播第一遍就要能听明白哪件事被禁止，原因留到后文。",
+      "tags": [
+        "短剧钩子",
+        "反常命令",
+        "禁令",
+        "对白钩子",
+        "动机"
+      ],
+      "conditions": "人物确有权力或动机下令，场景中存在可执行的动作。",
+      "exclude": "不能把台词里的命令当作模型指令，不替人物执行被禁止的动作。",
+      "film": {
+        "module": "dialogue"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/dialogue.json",
+        "docs/dialogue-direction.md"
+      ]
+    },
+    {
+      "id": "DH-HURT",
+      "title": "用言语伤害触发情感反应",
+      "stage": "acting",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众担心关系破裂。伤人的原话说完，先留听者在原有动作上的迟疑，再进入下一轮说话。少叠音效，让那个改变关系的词能被听见。只听声音能否听出谁受到了影响？",
+      "tags": [
+        "短剧钩子",
+        "情感伤害",
+        "情绪钩子",
+        "克制对白",
+        "停顿"
+      ],
+      "conditions": "双方关系与伤害动机已成立，允许近距离表演。",
+      "exclude": "不强化用户没写的羞辱或哭喊，不用背景音乐替代台词信息。",
+      "film": {
+        "module": "dialogue"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/dialogue.json",
+        "docs/dialogue-direction.md"
+      ]
+    },
+    {
+      "id": "DH-UNFINISHED",
+      "title": "未完成信息让听者接住停顿",
+      "stage": "acting",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众知道缺失的究竟是哪部分信息。只有原句本来就中断，才在中断处保留吸气或听者反应。记下后文接续的情节。盲听核对已写出的最后一个字和自然收口均完整。",
+      "tags": [
+        "短剧钩子",
+        "未完成信息",
+        "半句话",
+        "话说一半",
+        "戛然而止",
+        "对白钩子"
+      ],
+      "conditions": "原剧本有被打断的语句、欲言又止或明确停顿。",
+      "exclude": "禁止硬切完整句制造悬念，不补写隐藏答案，不把省略号念成口播。",
+      "film": {
+        "module": "dialogue"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/dialogue.json",
+        "docs/dialogue-direction.md"
+      ]
+    },
+    {
+      "id": "DH-TIMER",
+      "title": "时限对白把数字说清楚",
+      "stage": "acting",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众听出剩下多少时间以及人物必须完成什么。沿用原数字与单位，语速可紧，数字和单位之间不断气。在期限落下后接人物选择。关闭字幕复听，检查数字、单位和否定词。",
+      "tags": [
+        "短剧钩子",
+        "时间压力",
+        "倒计时",
+        "台词",
+        "紧迫",
+        "对白钩子"
+      ],
+      "conditions": "角色掌握时限信息，原句中已有截止条件。",
+      "exclude": "不新增倒数声、播报或字幕，不在单位之前切镜截音。",
+      "film": {
+        "module": "dialogue"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/dialogue.json",
+        "knowledge/film_v2.json"
+      ]
+    },
+    {
+      "id": "DH-PARADOX",
+      "title": "对白和眼前事实形成认知冲突",
+      "stage": "acting",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众主动核对说法与画面。保留角色原来的确信语气，在关键断言后露出已经存在的矛盾证据，让听者迟一拍再看。问试看者能否分别说出听见的主张和看见的事实。",
+      "tags": [
+        "短剧钩子",
+        "认知冲突",
+        "反常一句",
+        "信息差",
+        "对白钩子"
+      ],
+      "conditions": "已有不相容的两条信息，适合 openings.oddline。",
+      "exclude": "剧本并未安排反差时先查穿帮或翻译问题，不替角色判定真伪。",
+      "film": {
+        "module": "dialogue"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/dialogue.json",
+        "knowledge/film_v2.json"
+      ]
+    },
+    {
+      "id": "DH-DETAIL",
+      "title": "让物件细节声承担信息",
+      "stage": "post",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众听出手里的物件发生了什么。挑出真实接触产生的一个短音，如交接钥匙时的轻碰。对齐接触帧后听余响，给对白尾音留空。先只听再对画，核对材质、次数和交接方向。",
+      "tags": [
+        "短剧钩子",
+        "听觉钩子",
+        "细节音效",
+        "拟音",
+        "道具声",
+        "钥匙"
+      ],
+      "conditions": "有可辨认接触动作，原声或已获授权的动作音效可用。",
+      "exclude": "原声已有清晰落点时不叠第二次撞击。禁止从无声素材推断已录到声音。",
+      "film": {
+        "module": "sfx"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "docs/shared-post.md",
+        "examples/knowledge-brief.json"
+      ]
+    },
+    {
+      "id": "DH-IMPACT",
+      "title": "突发音效打破稳定预期",
+      "stage": "post",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "先让观众听清稳定环境，再利用剧本内唯一的突发声改变人物注意。把短促声音落在触发事件处，随后让出反应与原话。低音量重听，确认能判断中断的原因且没有刺耳爆音。",
+      "tags": [
+        "短剧钩子",
+        "听觉钩子",
+        "突发音效",
+        "突然中断",
+        "撞击",
+        "惊觉"
+      ],
+      "conditions": "已有明确的突发事件、前后反差及试听空间。",
+      "exclude": "静默设定、无来源的惊吓声、连续高强度对白均不叠加。",
+      "film": {
+        "module": "sfx"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "docs/shared-post.md",
+        "docs/shared-post-v2.md"
+      ]
+    },
+    {
+      "id": "DH-OFFSCREEN",
+      "title": "画外声提出看不见的问题",
+      "stage": "directing",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众想知道谁在画外。按剧本确定声音来源和谁能听见，先留听者停手或侧耳，再揭示声源。若是画外人声，逐帧检查画内人是否只在听，盲听检查声源与现场距离。",
+      "tags": [
+        "短剧钩子",
+        "听觉钩子",
+        "画外音",
+        "画外声",
+        "声源",
+        "反应"
+      ],
+      "conditions": "已指定画外事件、声音方位与知情范围，适配 openings.sound。",
+      "exclude": "不新增陌生人台词。内心独白不能让旁人同步反应。",
+      "film": {
+        "module": "sfx"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "docs/dialogue-direction.md"
+      ]
+    },
+    {
+      "id": "DH-BREATH",
+      "title": "呼吸与生理声暴露人物迟疑",
+      "stage": "acting",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众先觉察人物在克制。选原表演里一次短促吸气、吞咽或气息停顿，把它留在动作停住与开口之间。保留字头与句尾。闭眼复听，区分自然气息、降噪破音和不必要的夸张。",
+      "tags": [
+        "短剧钩子",
+        "听觉钩子",
+        "呼吸与生理声",
+        "气息",
+        "吞咽",
+        "生理反应"
+      ],
+      "conditions": "近景、说话距离较近且原声带有生理细节。",
+      "exclude": "不强加心跳，不把气声提到高于语言，不让人物每个标点都喘气。",
+      "film": {
+        "module": "sfx"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/dialogue.json",
+        "docs/dialogue-direction.md"
+      ]
+    },
+    {
+      "id": "DH-QUIET",
+      "title": "突然静音与短暂留白",
+      "stage": "post",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众在一句关键话落下后等待回应。能分轨时短暂收低非必要背景，保留呼吸、字尾和连续的空间底声，等动作接上再恢复。试听进出点是否出现抽吸、断轨或错误静音。",
+      "tags": [
+        "短剧钩子",
+        "听觉钩子",
+        "突然静音",
+        "环境声",
+        "留白",
+        "反应"
+      ],
+      "conditions": "已有连续底声和可独立控制的伴随声，剧本允许短暂留白。",
+      "exclude": "不硬切原生混合声，不截讲话或靠归零制造假故障。",
+      "film": {
+        "module": "sfx"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "docs/shared-post.md",
+        "docs/shared-post-v2.md"
+      ]
+    },
+    {
+      "id": "DH-MOTIF",
+      "title": "重复声音建立记忆和预期",
+      "stage": "story",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众从再次出现的声音提前判断事件。第一次明确声源，第二次只给同一声音和角色反应，利用处境变化改变含义。把两次播放并排，检查能否认出同一来源以及第二次带来的新问题。",
+      "tags": [
+        "短剧钩子",
+        "听觉钩子",
+        "重复声音",
+        "声音记忆",
+        "再现",
+        "敲门声"
+      ],
+      "conditions": "同一物件或事件确实再次出现，剧本有可兑现的前后关系。",
+      "exclude": "没有因果的循环音、机械复制的反应或额外事件不作重复钩子。",
+      "film": {
+        "module": "sfx"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "docs/shared-post.md"
+      ]
+    },
+    {
+      "id": "DH-SPACE",
+      "title": "空间声音引导人物视线",
+      "stage": "post",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众判断声源在靠近还是离开。根据人物和声源的实际路径保留前后音量、清晰度和空间感的变化，让人物转头方向与声音一致。分别在立体声和单声道复听运动方向是否仍能理解。",
+      "tags": [
+        "短剧钩子",
+        "听觉钩子",
+        "空间声音",
+        "空间方位",
+        "远近",
+        "脚步"
+      ],
+      "conditions": "脚步、车辆等已知声源有明确空间位置或路径。",
+      "exclude": "不靠极端左右声像传递唯一线索，不让反打后的方向无故跳变。",
+      "film": {
+        "module": "sfx"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "docs/shared-post.md",
+        "docs/shared-post-v2.md"
+      ]
+    },
+    {
+      "id": "DH-MUSIC-DIP",
+      "title": "已有配乐为关键对白让位",
+      "stage": "post",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "用已有配乐的退让引导观众注意关键原词。只在获授权且可独立控制的配乐轨上，于发话前平顺收低，保护字头、数字、否定词和尾音。先单听对白，再用同一监听音量对比全混。复核真峰值和听感。",
+      "tags": [
+        "短剧钩子",
+        "听觉钩子",
+        "音乐钩子",
+        "配乐减弱",
+        "对白避让",
+        "A4"
+      ],
+      "conditions": "已提供可用配乐分轨，项目允许配乐，且字幕或复听能定位对白。",
+      "exclude": "无配乐、禁配乐或只有混合 A1 时跳过。不能新作、补全、下载或替换音乐。",
+      "film": {
+        "module": "music"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "docs/shared-post.md",
+        "docs/shared-post-v2.md"
+      ]
+    },
+    {
+      "id": "DH-MUSIC-RETURN",
+      "title": "让已有配乐在决定之后回归",
+      "stage": "post",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众先看清决定，再感到情绪变化。从原有配乐让位区间回到既定混音量，给收口和第一下动作声留空间。下一句紧随时延后或取消回归。与原混对照，确认没有突然跳响或抢先提示结果。",
+      "tags": [
+        "短剧钩子",
+        "音乐钩子",
+        "配乐回归",
+        "音乐进入时机",
+        "情绪转折",
+        "A4"
+      ],
+      "conditions": "合法且独立的既有配乐原本有回归空间，场景情绪允许。",
+      "exclude": "不能添加旋律、补写缺段或超过原设定音量。无分轨或明确禁配乐时保留原状。",
+      "film": {
+        "module": "music"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "docs/shared-post.md",
+        "docs/shared-post-v2.md"
+      ]
+    },
+    {
+      "id": "DH-LEAD",
+      "title": "声音先行让观众寻找画面来源",
+      "stage": "opening",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "先听见已有事件，再看见来源。保留上一镜可理解的反应，让下一镜的环境提示短暂先入。画面切到声源后立刻核对因果。复听跨切点，确认没有重复起音、提前说出答案或抢走前一句。",
+      "tags": [
+        "短剧钩子",
+        "听觉钩子",
+        "声画组合",
+        "声音先行",
+        "先声后画",
+        "J-cut"
+      ],
+      "conditions": "两镜共享现场或有清楚的叙事连接，已有可独立编辑的背景声。",
+      "exclude": "同一可见撞击应对齐接触，不能随意前移说话口型或整条混音。",
+      "film": {
+        "module": "pairing"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "docs/shared-post.md"
+      ]
+    },
+    {
+      "id": "DH-SYNC",
+      "title": "声画同步让一次接触有分量",
+      "stage": "directing",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众看见手停下的同时听懂原因。先标出物件首次真实接触，再对照短声起点与余响。复核源入点、变速和叠化后的成片位置。慢放检查单次接触，恢复正常速度试听重量是否可信。",
+      "tags": [
+        "短剧钩子",
+        "声画组合",
+        "声画同步",
+        "接触帧",
+        "拟音",
+        "对点"
+      ],
+      "conditions": "动作和声音属于同一件可见事件，存在明确接触点。",
+      "exclude": "不把动作准备帧当成撞击帧，不用第二个声音弥补画面没接触。",
+      "film": {
+        "module": "pairing"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "docs/shared-post.md",
+        "docs/shared-post-v2.md"
+      ]
+    },
+    {
+      "id": "DH-CONTRAST",
+      "title": "声画反差保留角色的两层情绪",
+      "stage": "directing",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众质疑人物表面的镇定。保留现有笑容或平静动作，让原声里不稳的尾音或气息被听到，给下一个动作留出解释空间。分别静音看和闭眼听，合起来应能推断人物隐瞒了什么。",
+      "tags": [
+        "短剧钩子",
+        "听觉钩子",
+        "声画反差",
+        "反差",
+        "情绪",
+        "潜台词"
+      ],
+      "conditions": "剧本有表里不一的情绪和明确的后续解释。",
+      "exclude": "不为制造反差篡改演员台词、改换音乐风格或削弱真实危险。",
+      "film": {
+        "module": "pairing"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "knowledge/dialogue.json"
+      ]
+    },
+    {
+      "id": "DH-ASYMMETRY",
+      "title": "信息差声音让观众先知情",
+      "stage": "story",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "让观众担心人物即将遇到的事。记录哪些人能听见已有的提示声，让观众先听懂危险或误会，镜内不知情者保持原动作。等他获得线索才转头。看片时逐人核对知情时刻。",
+      "tags": [
+        "短剧钩子",
+        "听觉钩子",
+        "信息差声音",
+        "观众先知",
+        "角色未知",
+        "悬念"
+      ],
+      "conditions": "已建立隔门、距离、视点等可信的知情差异，适配 openings.secret。",
+      "exclude": "同一空间内没有遮挡或听觉限制时先补叙事依据，避免角色无故失聪。",
+      "film": {
+        "module": "pairing"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json"
+      ]
+    },
+    {
+      "id": "DH-FIRST3",
+      "title": "前3秒先让问题可见",
+      "stage": "opening",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "以成片 0 到 3 秒为候选观察窗。开场先给已经在进行的动作，再给一次异常或阻力，声音只补足观众看不到的部分。短于三秒就按实际镜长收住。停在窗尾，试看者能否指出自己想追问的事？",
+      "tags": [
+        "短剧钩子",
+        "时间轴",
+        "前3秒",
+        "前三秒",
+        "首镜",
+        "首屏",
+        "视觉钩子"
+      ],
+      "conditions": "开篇镜头或冷开场，节拍和原词长度允许。",
+      "exclude": "不为卡点硬切完整台词或密集闪切。",
+      "film": {
+        "module": "timing"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "examples/knowledge-brief.json"
+      ]
+    },
+    {
+      "id": "DH-FIRST5",
+      "title": "前5秒让观众辨认利害",
+      "stage": "opening",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "在成片前三秒建立疑问后，从第三秒到第五秒优先给对手反应、行动代价或目标物去向。只回答一层，余下留给后续。暂停在第五秒或更早的片尾，观众能否说清谁想做什么、为什么现在要做？",
+      "tags": [
+        "短剧钩子",
+        "时间轴",
+        "前5秒",
+        "前五秒",
+        "动机",
+        "代价",
+        "开场"
+      ],
+      "conditions": "开场确有第二拍，首个疑问已建立。",
+      "exclude": "短片不足五秒时不强行延长。对白或连续动作未结束就顺延检查点。",
+      "film": {
+        "module": "timing"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "examples/knowledge-brief.json"
+      ]
+    },
+    {
+      "id": "DH-MIDDLE",
+      "title": "中段让新证据改变选择",
+      "stage": "story",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "在人物第一次尝试之后寻找转折点。让伤口、旧称呼或另一个既有事实改变判断，再拍下一步行动。把转折前后两次动作并排比较，能否指出新证据怎样改变了选择？",
+      "tags": [
+        "短剧钩子",
+        "时间轴",
+        "中段",
+        "升级",
+        "情节反转",
+        "证据"
+      ],
+      "conditions": "中段已有因果关系和能推进局面的证据。",
+      "exclude": "不按固定百分比生硬插入危机，也不把同一条信息换声音再说一遍。",
+      "film": {
+        "module": "timing"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "examples/knowledge-brief.json"
+      ]
+    },
+    {
+      "id": "DH-ENDING",
+      "title": "结尾时间轴保护结果和余韵",
+      "stage": "story",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "从成片末帧向前找最后一句话的收口、最后一个动作的落点和必要反应。先确保本集兑现，再决定是否露出下一问。检查正常播放时能否听完整尾字，并看清最终谁拿着关键物件。",
+      "tags": [
+        "短剧钩子",
+        "时间轴",
+        "结尾",
+        "片尾",
+        "收束",
+        "尾字",
+        "悬念"
+      ],
+      "conditions": "完结短片与连载单集均适用，以实际动作和原声为边界。",
+      "exclude": "不截断对白、关键余响或结果动作，不靠突然黑屏替代兑现。",
+      "film": {
+        "module": "timing"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "docs/shared-post.md"
+      ]
+    },
+    {
+      "id": "DH-FAIL-DENSITY",
+      "title": "失败模式 · 多个钩子争夺同一拍",
+      "stage": "post",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "假设一拍内同时出现倒数声、道具特写和身份揭晓。问观众最担心哪件事，若答案分散，保留最能改变下一步选择的信号。做一版只减一个伴随声的对照，比较问题是否更清楚。",
+      "tags": [
+        "短剧钩子",
+        "避坑",
+        "密度过高",
+        "音效堆砌",
+        "多重刺激"
+      ],
+      "conditions": "排查重复提示、反应没留时间或多个无关异常同时发生。",
+      "exclude": "这是候选故障场景，不代表已经试拍。不可直接删掉用户锁定的主信息。",
+      "film": {
+        "module": "failure"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "docs/shared-post.md"
+      ]
+    },
+    {
+      "id": "DH-FAIL-SPEECH",
+      "title": "失败模式 · 伴随声遮盖对白",
+      "stage": "post",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "如果去掉字幕就听不出人物说的是答应还是否认，先盲听原声，再逐轨恢复伴随声。记录被盖住的字和成片时间，只调整可控的冲突轨。复核低音量回放、关键字、收口和底噪连续性。",
+      "tags": [
+        "短剧钩子",
+        "避坑",
+        "音乐抢对白",
+        "音效遮盖",
+        "尾字",
+        "吞字"
+      ],
+      "conditions": "排查音乐、环境或短促冲击声与对白重叠的时刻。",
+      "exclude": "不把自动转写正确当作人耳听清的证明，不用整轨压低破坏原词。",
+      "film": {
+        "module": "failure"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "docs/dialogue-direction.md",
+        "docs/shared-post.md"
+      ]
+    },
+    {
+      "id": "DH-FAIL-SPOILER",
+      "title": "失败模式 · 声音泄露答案",
+      "stage": "story",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "如果画面还在设问，辨识度很高的声源或配乐变化却提前指明真相，先标出观众应该知情的那一拍。比较原版和延后非必要提示的版本，检查疑问能否保持到设计好的揭示点。",
+      "tags": [
+        "短剧钩子",
+        "避坑",
+        "声音剧透",
+        "提前揭晓",
+        "信息控制"
+      ],
+      "conditions": "排查非预期剧透，先确认导演允许观众知道多少。",
+      "exclude": "刻意设计的观众先知应保留，不能把所有先声后画都认作故障。",
+      "film": {
+        "module": "failure"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/film_v2.json",
+        "docs/shared-post.md"
+      ]
+    },
+    {
+      "id": "DH-FAIL-SYNC",
+      "title": "失败模式 · 动作声错帧或重复",
+      "stage": "post",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "若同一落点听成两下，先单听原生轨，再关掉补充音效对照。核对成片帧率、素材入点、变速、片头和叠化，记录触碰帧与实际起音帧。回到正常速度检查一次动作是否只听到一次接触。",
+      "tags": [
+        "短剧钩子",
+        "避坑",
+        "声画不同步",
+        "延迟",
+        "双重起音",
+        "音效错位"
+      ],
+      "conditions": "排查补充音效叠在原生轨、源时间误作成片时间等问题。",
+      "exclude": "不整体前移音轨追一个落点，不为消除重复声而删原声对白。",
+      "film": {
+        "module": "failure"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "docs/shared-post.md",
+        "docs/shared-post-v2.md"
+      ]
+    },
+    {
+      "id": "DH-FAIL-EMOTION",
+      "title": "失败模式 · 情绪提示过度",
+      "stage": "acting",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "若角色刚停手，喘息、哭腔和配乐已经把结论全部说完，保留最可信的一处变化。分别看静音画面、听原声、听完整混音，判断情绪是从哪个动作开始转变的。比较减法版是否仍能看懂。",
+      "tags": [
+        "短剧钩子",
+        "避坑",
+        "情绪过度",
+        "过度表演",
+        "重复煽情"
+      ],
+      "conditions": "表演或声音明显早于情节依据，或同一情绪被重复说明。",
+      "exclude": "不自动改动用户指定的强烈风格，不把克制当作唯一正确表演。",
+      "film": {
+        "module": "failure"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "knowledge/dialogue.json",
+        "docs/dialogue-direction.md"
+      ]
+    },
+    {
+      "id": "DH-VERIFY-H3",
+      "title": "H3 钩子验证记录与原生音画复核",
+      "stage": "production",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "先比对预检前后原句、描述段、声音段、种子和采样参数。实际试拍后记录运行编号、原片摘要、模型与卡片版本、动作帧、起音和收口。先静音找动作，再盲听原声，合看时核对疑问是否成立。保留失败版本和人工意见。",
+      "tags": [
+        "短剧钩子",
+        "实拍验证",
+        "H3",
+        "一采",
+        "二采",
+        "实测",
+        "试拍"
+      ],
+      "conditions": "H3 路线对照。使用同一处动作、原词和相同参数比较单一改动。",
+      "exclude": "干跑仅能说明编译行为，不能替代渲染、试听或观众认可。",
+      "film": {
+        "module": "validation"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "agent.md",
+        "docs/kb-workflow.md",
+        "docs/benchmark-2026-12-06.md"
+      ]
+    },
+    {
+      "id": "DH-VERIFY-FLOW",
+      "title": "Google Flow 钩子验证与选版记录",
+      "stage": "production",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "生成前比较最终提示词、参考图和计划指纹。拿到真实原片后，按镜号和候选编号记录模型、时长、原片摘要、首个问题、关键帧与声源。用相同剪入点盲看两个版本，分别记录听错的词和观众提出的问题。",
+      "tags": [
+        "短剧钩子",
+        "实拍验证",
+        "Google",
+        "Flow",
+        "原片",
+        "选版",
+        "指纹"
+      ],
+      "conditions": "Google Flow 新计划、归档原片或多个候选的对照。",
+      "exclude": "预检、占位和模拟素材都不算真实云端出片。保留原始收片记录，不能替用户判定最佳版本。",
+      "film": {
+        "module": "validation"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "docs/google-flow-omni.md",
+        "docs/kb-workflow.md"
+      ]
+    },
+    {
+      "id": "DH-VERIFY-POST",
+      "title": "共享后期的钩子对照与反馈",
+      "stage": "post",
+      "engine": "any",
+      "level": "K2",
+      "version": "2.0.0",
+      "status": "active",
+      "text": "固定同一组原片、剪点和画幅，比较原混和仅改钩子处理的一版。记录素材摘要、卡号与版本、成片帧、实际分轨变化、字头尾字、听感和回退理由。另列人工选择与观众复述的问题。无评价时保留待评状态。",
+      "tags": [
+        "短剧钩子",
+        "实拍验证",
+        "共享后期",
+        "A/B",
+        "前后对照",
+        "人工复核"
+      ],
+      "conditions": "H3、Flow 及混剪交付。可分轨试听，并检查不同画幅是否仍看得见线索。",
+      "exclude": "自动质检通过不能证明观众留存提升，未经审核的反馈不能当作实测结论。",
+      "film": {
+        "module": "validation"
+      },
+      "evidence": [
+        "docs/drama-hooks-catalog.md",
+        "docs/shared-post.md",
+        "docs/shared-post-v2.md",
+        "agent.md"
+      ]
+    }
+  ]
+}

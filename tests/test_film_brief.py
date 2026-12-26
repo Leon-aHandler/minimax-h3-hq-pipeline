@@ -51,8 +51,10 @@ class BriefTests(unittest.TestCase):
         locked = compile_lesson(dict(project, knowledge=False))
         self.factory.assert_called_once()
         self.assertNotIn("draft", json.loads(locked["review.json"]))
+        for shot in wf["shots"]:
+            shot.pop("hooks")
         self.assertEqual(json.loads(locked["flow.json"]), dict(wf, knowledge=False))
-        self.assertEqual(locked["h3/S01.txt"], "@knowledge false\n" + files["h3/S01.txt"])
+        self.assertEqual(locked["h3/S01.txt"], "@knowledge false\n" + files["h3/S01.txt"].split("\n", 1)[1])
         jobs = flow_omni.compile_plan(json.loads(locked["flow.json"]), self.root)
         for shot in project["shots"]:
             key = shot["id"]

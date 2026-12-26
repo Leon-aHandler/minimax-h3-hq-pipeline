@@ -287,6 +287,7 @@ def compile_plan(wf, refs, *, look_bible: dict[str, Any] | None = None,
         else:
             request = False if no_knowledge else s.get("knowledge", default_request)
             disabled = {field: False for field in ("film", "performance") if s.get(field, wf.get(field)) is False}
+            disabled["hooks"] = s.get("hooks", wf.get("hooks", True))
             requests[key] = (request, disabled)
             job = _base_shot(wf, s, look_bible)
             job.update(model=shot_model, ratio=ratio, outputs=1, reference_files=images)
@@ -298,10 +299,12 @@ def compile_plan(wf, refs, *, look_bible: dict[str, Any] | None = None,
 
     require(sum(e["frames"] for j in jobs.values() for e in j["edits"]) == wf["total_frames"],
             "Timeline total differs from total_frames")
-    for key, job in jobs.items():
+    for position, (key, job) in enumerate(jobs.items()):
         if previous_plan is None and requests[key][0] is not False:
             request, disabled = requests[key]
-            job["prompt"], sheet = kb_workflow.flow_create(adviser, request, {**job, **disabled})
+            context = dict(job, **disabled)
+            context.update(_hook_index=position, _hook_count=len(jobs))
+            job["prompt"], sheet = kb_workflow.flow_create(adviser, request, context)
             if sheet:
                 job["knowledge_review"] = sheet
 
@@ -321,7 +324,17 @@ def plan_timeline(jobs, width, subset=None, *, aspect_ratio="9:16", height=None,
     clips = []
     for k, j in jobs.items():
         if subset is None or k in subset:
-            clips += [{**e, "src": f"takes/{k}.mp4"} for e in j["edits"]]
+            for edit in j["edits"]:
+                clip = {**edit, "src": f"takes/{k}.mp4"}
+                plan = j.get("knowledge_review", {}).get("hooks")
+                if plan is not None:
+                    clip["hooks"] = kb_workflow.drama_hooks.carry(
+                        plan, edit["in"], edit["out"], edit["frames"]/fps)
+                    if "has_dialogue" in j:
+                        clip.setdefault("has_dialogue", j["has_dialogue"])
+                else:
+                    clip["hooks"] = False
+                clips.append(clip)
     edl: dict[str, Any] = dict(width=width, total_frames=sum(c["frames"] for c in clips), clips=clips)
     if aspect_ratio != "9:16":
         _, h = _validate_dimensions(aspect_ratio, width, height)

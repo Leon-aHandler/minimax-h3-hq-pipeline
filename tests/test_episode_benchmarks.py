@@ -77,6 +77,7 @@ class EpisodeBenchmarkTests(unittest.TestCase):
 
                         h3_text = graphs[sid]["5"]["inputs"]["prompt"]
                         flow_text = (root / f"prompts/{sid}.txt").read_text("utf-8").strip()
+                        preflight(original[sid])  # Compare both sides after automatic hook direction.
                         self.assertEqual(h3_text, original[sid]["5"]["inputs"]["prompt"])
                         self.assertEqual(flow_text, frozen[sid]["prompt"])
                         self.assertEqual(flow_text, baseline[sid]["prompt"])

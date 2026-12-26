@@ -382,7 +382,42 @@ def restrictions(engine, stage, purpose, min_level):
     return " AND ".join("c." + v for v in conditions), values
 
 
+# Distinctive editing terms often occur in dialogue examples too. Include the matching
+# craft cards in the reranker pool without suppressing real examples or bypassing filters.
+HOOK_LANGUAGE = {
+    "DH-UNFINISHED": r"没说完|话说一半|话到嘴边|欲言又止|未尽之言|半句话|未完成信息",
+    "DH-FAIL-SPOILER": r"剧透|提前(?:揭晓|说破|露底|泄露)|泄露答案|过早揭|说漏",
+    "DH-TAXONOMY": r"钩子.{0,4}(?:分类|密度|类型|哪些|是什么)|什么是.{0,4}钩子",
+    "DH-FAIL-DENSITY": r"钩子.{0,6}(?:过密|太多|堆砌|过量)|刺激过度|每镜都|每个镜头都",
+    "DH-LEAD": r"先声后画|先声夺人|声音先行|先听后看|声.{0,6}先于画面",
+    "DH-SYNC": r"声画同步钩子|动作声.{0,4}(?:落点|对齐)|接触声同步",
+    "DH-CONTRAST": r"声画反差|声画对位|声画不一致|音乐.{0,6}反差",
+    "DH-MOTIF": r"重复声音|声音记忆|声音母题|声音动机|反复出现的声音",
+    "DH-SPACE": r"声音方位|声音远近|脚步声.{0,5}(?:逼近|由远及近)",
+    "DH-ASYMMETRY": r"声音信息差|信息差声音|观众先听|只有观众听",
+}
+
+
+def snapshot(db):
+    return digest("|".join([readmeta(db, "signature"), readmeta(db, "last_review", "0"),
+                            readmeta(db, "model"), "rank-v2.6"]))
+
+
 class KnowledgeBase(Store):
+    def hook_candidates(self):
+        """Batch lookup of reviewed V2 hook rules in one read transaction. Never include personal notes."""
+        self.ensure()
+        with self.lock, self.connect() as db:
+            db.execute("BEGIN")
+            rows = db.execute("""SELECT n,body,level FROM cards
+                WHERE source='knowledge/cards/drama-hooks.json' AND status='active'
+                AND engine='any' AND level>='K2' ORDER BY id""").fetchall()
+            rejected = votes(db, [r[0] for r in rows]) if rows else {}
+            return snapshot(db), [
+                dict(json.loads(body), level=level) for n, body, level in rows
+                if rejected.get(n, ("",))[0] != "failed"
+            ]
+
     def search(self, query, limit=5, engine="any", stage="any", purpose="research", min_level=0):
         if not isinstance(query, str) or not 0 < len(query.strip()) <= 1000:
             raise ValueError("请输入 1 至 1000 个字符")
@@ -395,16 +430,7 @@ class KnowledgeBase(Store):
         self.ensure()
         with self.lock, self.connect() as db:
             db.execute("BEGIN")
-            version = digest(
-                "|".join(
-                    [
-                        readmeta(db, "signature"),
-                        readmeta(db, "last_review", "0"),
-                        readmeta(db, "model"),
-                        "rank-v2.5",
-                    ]
-                )
-            )
+            version = snapshot(db)
             results, diagnostic = self.retrieve(db, q, limit, engine, stage, purpose, min_level)
         return dict(
             hits=results,
@@ -457,6 +483,15 @@ class KnowledgeBase(Store):
             )
             if not direct and db.execute("SELECT 1 FROM cards WHERE id=? COLLATE NOCASE", (q,)).fetchone():
                 return [], dict(missing="该编号的记录已失效或不符合筛选条件")
+        hook_ids = set(re.findall(r"(?<![a-z0-9_-])dh-[a-z0-9-]+", q))
+        if hook_ids:
+            marks = ",".join("?" for _ in hook_ids)
+            direct.update(row[0] for row in db.execute(
+                "SELECT n FROM cards c WHERE id COLLATE NOCASE IN (" + marks + ") AND " + where,
+                [*hook_ids, *args],
+            ))
+            if not direct:
+                return [], dict(missing="未找到适用的短剧钩子卡")
         if refs:
             marks = ",".join("?" for _ in refs)
             direct.update(
@@ -470,7 +505,13 @@ class KnowledgeBase(Store):
                 return [], dict(missing="未找到适用的 V2 卡片编号")
         if re.fullmatch(r"src-[a-f0-9]{20}", q) and not direct:
             return [], dict(missing="该编号不在当前索引")
-        pool = set(lex) | set(alias) | set(vec) | direct
+        topics = set() if direct else {ref for ref, pattern in HOOK_LANGUAGE.items() if re.search(pattern, q)}
+        relevant = set()
+        if topics:
+            marks = ",".join("?" for _ in topics)
+            relevant = {r[0] for r in db.execute(
+                "SELECT n FROM cards c WHERE id IN (" + marks + ") AND " + where, [*topics, *args])}
+        pool = set(lex) | set(alias) | set(vec) | direct | relevant
         if not pool:
             return [], {}
         ids = ",".join("?" for _ in pool)
@@ -513,6 +554,8 @@ class KnowledgeBase(Store):
                 score += 0.9
             if purpose == "create":
                 score += int(c["level"][1]) * 0.12
+            if i in relevant:
+                score += 5.0
             if i in direct:
                 score += 25.0
             return score
@@ -529,7 +572,7 @@ class KnowledgeBase(Store):
         )
         chosen = list(
             dict.fromkeys(
-                [i for i in front if i in direct]
+                [i for i in front if i in direct or i in relevant]
                 + front[: max(20, limit * 3)]
                 + [i for i in lex if i in candidates and eligible(i)][:10]
                 + [i for i in vec if i in candidates and eligible(i)][:10]
@@ -553,6 +596,8 @@ class KnowledgeBase(Store):
             reason = []
             if i in direct:
                 reason.append("编号匹配")
+            if i in relevant:
+                reason.append("钩子术语")
             if i in lex:
                 reason.append("原词")
             if i in vec:

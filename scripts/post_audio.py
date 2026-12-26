@@ -997,6 +997,8 @@ def mix_commercial_audio(
     out_dir: Path,
     ffmpeg_bin: str,
     ffprobe_bin: str,
+    *,
+    hook_report=None,
 ) -> dict[str, Any]:
     """Mix 4-stem commercial audio (A1 Dialogue, A2 SFX, A3 RoomTone, A4 Music) + M&E + Master.
 
@@ -1110,6 +1112,10 @@ def mix_commercial_audio(
             "hdemucs": bool(raw_clip.get("hdemucs", False)),
             "dereverb": bool(raw_clip.get("dereverb", False)),
         })
+
+    if hook_report is not None:
+        import post_hooks
+        post_hooks.set_leads(hook_report, norm_clips)
 
     total_frames = int(post_cfg.get("total_frames") or cursor_frames)
     total_samples = round(total_frames * SAMPLE_RATE / fps)
@@ -1608,6 +1614,8 @@ def mix_commercial_audio(
             applied_vacuums = v_mus + v_rt + v_sfx
 
         # 7. Sum pre-master and run two-pass EBU R128 mastering + automatic ebur128 verify
+        if hook_report is not None:
+            post_hooks.apply_mix(hook_report, a3_roomtone, a4_music, SAMPLE_RATE, per_clip_lufs)
         pre_master = a1_dialogue + a2_sfx + a3_roomtone + a4_music
         master_path = out_dir / "master_mix.wav"
         aac_headroom_db = float(post_cfg.get("aac_headroom_db", 0.6))

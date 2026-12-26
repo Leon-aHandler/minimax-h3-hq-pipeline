@@ -106,6 +106,7 @@ class FilmHookTests(unittest.TestCase):
         self.assertEqual(directed["fingerprint"], flow.digest([spec, {}]))
 
     def test_look_bible_frozen_board_and_selected_take(self):
+        self.wf["hooks"] = False  # Compare the native look compiler without automatic dramatic direction.
         self.wf["compile_with_look_bible"] = True
         self.shot["film"] = dict(CARD)
         look = {"optical_profile": {"lens_family": "spherical", "focal_lengths_mm": [50]}}

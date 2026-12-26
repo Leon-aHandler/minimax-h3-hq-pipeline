@@ -223,6 +223,7 @@ def analyze_and_apply_rhythm(
     base_dir: Path,
     captions_report: dict[str, Any] | None = None,
     motion_by_clip: dict[str, dict[str, Any]] | None = None,
+    protected_clips: set[int] | None = None,
 ) -> dict[str, Any]:
     """Generate beat/downbeat/phrase rhythm recommendations and optionally apply safe edits."""
     r_cfg = feature_dict(v2_cfg, "rhythm", default_mode="suggest")
@@ -369,7 +370,10 @@ def analyze_and_apply_rhythm(
         # Check safe applicability of shifting cut by raw_delta_f (preserving exact total_frames!)
         safe_shift = 0
         apply_skip_reason = None
-        if raw_delta_f == 0:
+        anchor_locked = bool(protected_clips and (cut_i in protected_clips or cut_i + 1 in protected_clips))
+        if anchor_locked and raw_delta_f != 0:
+            apply_skip_reason = "hook_anchor"
+        elif raw_delta_f == 0:
             apply_skip_reason = "already_on_beat"
         elif abs(raw_delta_f) > max_snap_frames:
             apply_skip_reason = f"beat_delta_exceeds_cap ({raw_delta_f:+d}f > ±{max_snap_frames}f)"
@@ -441,7 +445,7 @@ def analyze_and_apply_rhythm(
                 "new_next_frames": next_c["frames"],
             })
 
-        if mode == "apply" and apply_jl:
+        if mode == "apply" and apply_jl and not anchor_locked:
             if rec_j_cut_s > 0 and not next_c.get("j_cut_s"):
                 next_c["j_cut_s"] = rec_j_cut_s
                 row["j_cut_applied_s"] = rec_j_cut_s

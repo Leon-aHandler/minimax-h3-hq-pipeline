@@ -1,6 +1,7 @@
 """Resolve H3, Drama Studio and Flow edits without loading either generator."""
 from fractions import Fraction
 import json
+import re
 from pathlib import Path
 
 from post_edit import FPS, XFADE_TRANSITION_MAP, inspect, require, _parse_transition_in
@@ -46,6 +47,61 @@ def drama_clip(row, cursor):
             f"Non-contiguous Drama Studio edit: {row['shot_id']}")
     return dict(row, id=row["shot_id"], src=src["path"], sha256=src["sha256"],
                 in_frame=first, out_frame=end, crop_box=row.get("crop_xywh"))
+
+
+def _h3_hook_intent(base, clip, path):
+    """Only inherit timing and public rule IDs from a matched, local H3 preflight."""
+    if "run" in clip:
+        directory = (base / clip["run"]).resolve()
+        report = directory / "preflight.json"
+    elif "checkpoint" in clip:
+        # The preview made the creative decision. Resume uses the frozen conditioning.
+        directory = (base / clip["checkpoint"] / "preview").resolve()
+        report = directory / "preflight.json"
+        if not report.is_file():
+            from config_loader import load_config, resolve_repo_path
+            location = read(directory / "result.json").get("evidence_dir")
+            if not location:
+                return None
+            allowed = (resolve_repo_path(load_config()["runtime_dir"]) / "h3-staged").resolve()
+            directory = Path(location).resolve()
+            if not directory.is_relative_to(allowed):
+                return None
+            report = directory / "preflight.json"
+    else:
+        directory = path.parent
+        report = path.with_suffix(".preflight.json")
+        if not report.is_file():
+            if directory.name == "candidates" and path.name.startswith("pass2"):
+                directory = directory.parent
+            elif not (directory / "preflight.json").is_file() or len(list(directory.glob("*.mp4"))) != 1:
+                return None
+            report = directory / "preflight.json"
+    if not report.is_file() or not report.resolve().is_relative_to(directory):
+        return None
+    data = read(report)
+    review = data.get("knowledge_review") if isinstance(data, dict) else None
+    hooks = review.get("hooks") if isinstance(review, dict) else None
+    if hooks is False or (isinstance(hooks, dict) and hooks.get("enabled") is False):
+        return False
+    if not isinstance(hooks, dict) or hooks.get("role") not in ("opening", "middle", "ending", "bridge"):
+        return None
+    cues = []
+    for cue in hooks.get("cues") or []:
+        if not isinstance(cue, dict):
+            continue
+        a, b = cue.get("start"), cue.get("end")
+        if type(a) in (int, float) and type(b) in (int, float) and 0 <= a < b <= 3600:
+            for key in ("ref", "pairing"):
+                ref = cue.get(key)
+                if isinstance(ref, str) and re.fullmatch(r"DH-[A-Z0-9-]{1,48}", ref):
+                    event = dict(ref=ref, start=a, end=b)
+                    if event not in cues:
+                        cues.append(event)
+    intent = dict(role=hooks["role"], source_time=True, cues=cues)
+    if hooks.get("audio_allowed") is False:
+        intent["audio_allowed"] = False
+    return intent
 
 
 def prepare(timeline):
@@ -94,6 +150,11 @@ def prepare(timeline):
         path = (base / c["src"]).resolve(strict=True)
         require(path.is_file(), f"Missing source: {path}")
         path, receipt = flow_take(path) if engine == "flow" else (path, {})
+        if (engine == "h3" and "hooks" not in c and c.get("knowledge") is not False
+                and doc.get("knowledge") is not False and doc.get("hooks") is not False):
+            intent = _h3_hook_intent(base, c, path)
+            if intent is not None:
+                c["hooks"] = intent
         if path not in cache:
             video, audio, duration = inspect(path, decode=True)
             cache[path] = video, audio, duration, file_hash(path)

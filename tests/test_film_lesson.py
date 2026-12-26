@@ -57,8 +57,9 @@ class FilmLessonTests(unittest.TestCase):
             job = jobs[sid]
             raw = (self.out / row["h3_prompt"]).read_text("utf-8")
             h3_shots.append({"id": sid, "prompt": raw, "frames": h3["frames"]})
-            self.assertTrue(raw.startswith("@film "))
-            self.assertEqual(json.loads(raw.splitlines()[0][6:]), wf["shots"][i]["film"])
+            self.assertTrue(raw.startswith("@knowledge "))
+            self.assertEqual(json.loads(raw.splitlines()[0][11:])["hooks"], wf["shots"][i]["hooks"])
+            self.assertEqual(json.loads(raw.splitlines()[1][6:]), wf["shots"][i]["film"])
             nodes = build_graph(h3["pass1"], h3["pass2"], h3["frames"], (1, 2), raw)
             report = preflight(nodes)
             self.assertEqual(report["warnings"], [])

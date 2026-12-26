@@ -12,7 +12,9 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from dialogue_direction import FLOW_LINE, H3_LINE, HEADERS, flow_shot, h3_prompt
-from film_brief import draft, needs_draft
+from film_brief import Selection, draft, needs_draft
+import drama_hooks
+import kb_workflow
 from film_school import flow_direction, h3_direction, library
 
 
@@ -103,11 +105,12 @@ def compile_lesson(project):
     enabled = project.get("knowledge", True)
     if type(enabled) is not bool:
         raise ValueError("Lesson knowledge must be true or false")
-    selection = None
+    selection = picker = None
     if needs_draft(project):
         if not enabled:
             raise ValueError("Without knowledge supply a complete project with structure and film cards")
-        project, selection = draft(project)
+        picker = Selection()
+        project, selection = draft(project, picker=picker)
     story = project.get("story")
     for field in ("goal", "obstacle", "cost", "payoff", "next_question"):
         _text(story, field)
@@ -143,6 +146,18 @@ def compile_lesson(project):
     if selection:
         files["project.json"] = _json(project)
         review["draft"] = selection
+    hook_config = project.get("hooks", True)
+    hook_book = None
+    if enabled and drama_hooks.options(hook_config) is not None:
+        kb = picker.kb if picker else kb_workflow._database()
+        hook_book = drama_hooks.Library(kb, selection["snapshot"] if selection else None)
+        review["hook_arc"] = {
+            "question": (_text(story, "hook_question") if "hook_question" in story else
+                         f"开场的动作遇到阻力后，人物会怎样选择？目标是「{story['goal']}」"),
+            "promise": "S01", "resolution": f"S{len(shots):02d}", "payoff": story["payoff"],
+            "next_question": story["next_question"], "timeline": [], "local_only": True,
+        }
+    last_accent = -10.
     cursor = 0
     for i, (shot, beat) in enumerate(zip(shots, beats)):
         sid = f"S{i + 1:02d}"
@@ -156,6 +171,25 @@ def compile_lesson(project):
         h3, flow, row = _shot(project, shot, sid)
         if not enabled:
             h3 = "@knowledge false\n" + h3
+        else:
+            opts = drama_hooks.options(shot.get("hooks", hook_config)) if hook_book else None
+            if opts:
+                role = "opening" if i == 0 else "ending" if i == len(shots)-1 else "middle"
+                if opts["role"] == "auto":
+                    # Leave breathing space between adjacent setups; never suppress the payoff.
+                    opts["role"] = "bridge" if role == "middle" and cursor/FPS-last_accent < 6 else role
+                opts["seconds"] = min(row["edit_frames"]/FPS, opts.get("seconds", FLOW_SECONDS))
+                material = dict(flow, film_review=row["film_review"], performance_review=row.get("performance_review"))
+                plan = drama_hooks.design(hook_book, material, "flow", opts)
+                row["hooks"] = plan
+                for cue in plan["cues"]:
+                    review["hook_arc"]["timeline"].append(dict(
+                        cue, shot=sid, start_frame=cursor+round(cue["start"]*FPS),
+                        end_frame=cursor+round(cue["end"]*FPS)))
+                if plan["cues"]:
+                    last_accent = cursor/FPS
+            flow["hooks"] = opts or False
+            h3 = "@knowledge " + json.dumps({"hooks": flow["hooks"]}) + "\n" + h3
         files[row["h3_prompt"]] = h3
         workflow["shots"].append(flow)
         row["start_frame"] = cursor

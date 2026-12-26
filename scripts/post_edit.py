@@ -1541,6 +1541,7 @@ def conform(
     subtitle_style=None,
     emit_ir=False,
     prepared_edl=None,
+    hook_report=None,
 ):
     base_outputs = [] if check or test else destinations(out_dir, name)
     timeline = timeline.resolve(strict=True)
@@ -1766,6 +1767,7 @@ def conform(
                 stems_stage_dir,
                 str(FF),
                 str(PROBE),
+                hook_report=hook_report,
             )
             master_wav_stage = Path(audio_report["master_mix"])
             # Pre-encode 320k AAC with closed-loop True-Peak guard (<= target_tp_dbtp)

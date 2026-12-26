@@ -77,7 +77,7 @@ C:\AI\pi-H3\python\python.exe scripts\run_two_pass.py `
 
 ## 本机知识检索
 
-新建 H3 或 Google Flow 项目时，先按[检索手册](docs/film-search.md)运行 `scripts/film_search.py plan`，结合项目要求和可靠依据写剧本与分镜。已有关键动作可用 `scripts/film_lesson.py` 从[简报](examples/knowledge-brief.json)生成双引擎草案。保留创作者明确选择、原词和音轨要求，缺少依据时说明。生成预检默认检索并应用合适的方向，查看[知识复核单](docs/kb-workflow.md)中的 `applied` 与 `checks`，解决冲突后再生成。不要把本机检索记录发给云端。复现历史工程时沿用已保存的计划与指纹，只有原始输入时加 `--no-knowledge`。共享后期清单仍用 `"knowledge": true` 主动启用复核。
+新建 H3 或 Google Flow 项目时，先按[检索手册](docs/film-search.md)运行 `scripts/film_search.py plan`，结合项目要求和可靠依据写剧本与分镜。已有关键动作可用 `scripts/film_lesson.py` 从[简报](examples/knowledge-brief.json)生成双引擎草案。保留创作者明确选择、原词和音轨要求，缺少依据时说明。生成预检默认检索并应用合适的方向，查看[知识复核单](docs/kb-workflow.md)中的 `applied` 与 `checks`，解决冲突后再生成。不要把本机检索记录发给云端。复现历史工程时沿用已保存的计划与指纹，只有原始输入时加 `--no-knowledge`。按[短剧钩子设计](docs/drama-hooks.md)核对首镜提问、中段线索和结尾兑现，查看 `knowledge_review.hooks`。共享后期交付默认执行适用的钩子，检查 `QC/drama-hooks.json` 中实际生效的窗口。需要额外知识复核时在清单中指定 `"knowledge": true`。实片反馈只按真实审片意见记录。
 
 ## 四、新写对白的表演与复听
 
